@@ -1,0 +1,768 @@
+{
+  "provider": "deepseek",
+  "results": [
+    {
+      "sample_id": "s001",
+      "kp": "卷积神经网络及其任务",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"这东西说白了就是专门拿来处理图像数据的一种神经网络，挺常用的\"}, {\"ref\": \"p2\", \"user_excerpt\": \"它的整体结构呢，是由卷积层、池化层、全连接层还有softmax层这些部分搭起来的\"}, {\"ref\": \"p3\", \"user_excerpt\": \"比如图像分类，就是给它一张图，让它判断上面是牛啊、羊啊、猪啊还是狗\"}, {\"ref\": \"p4\", \"user_excerpt\": \"不过一张图片上经常不止一个物体，所以还得靠基于卷积神经网络的目标检测算法来搞定\"}, {\"ref\": \"p5\", \"user_excerpt\": \"另外它还能自动生成新的图像出来\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完这一节，跟你说说卷积神经网络吧。这东西说白了就是专门拿来处理图像数据的一种神经网络，挺常用的。它的整体结构呢，是由卷积层、池化层、全连接层还有softmax层这些部分搭起来的。它能干的事儿不少，比如图像分类，就是给它一张图，让它"
+    },
+    {
+      "sample_id": "s002",
+      "kp": "局部连接与权重共享",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"图像里相邻的像素点很可能属于同一个物体，离得远的点之间联系就比较松散\"}, {\"ref\": \"p2\", \"user_excerpt\": \"同一张图片里不同位置可以用同一套卷积系数，也就是同样的突触权重\"}, {\"ref\": \"p3\", \"user_excerpt\": \"每一组权重其实是在抽取图像的一种特征\"}, {\"ref\": \"p4\", \"user_excerpt\": \"这两点合起来，需要学的权重数量就大幅减少了，参数一少，过拟合的风险也就跟着降下来了\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完卷积神经网络那部分，有个设计挺巧妙的，就是局部连接和权重共享。局部连接是说，图像里相邻的像素点很可能属于同一个物体，离得远的点之间联系就比较松散，所以每个神经元不用跟整张图的所有像素都连，只看一小块局部区域就够了。权重共享呢，就"
+    },
+    {
+      "sample_id": "s003",
+      "kp": "卷积层的局部连接与权重共享",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"卷积层其实就是卷积神经网络里最核心的那部分，专门用来从图像里抽那些比较复杂的特征\"}, {\"ref\": \"p2\", \"user_excerpt\": \"局部连接是说，算一个输出的时候，不用把整张图所有输入都拉进来，只要k×k那么一小块输入就够了，不是全部输入\"}, {\"ref\": \"p3\", \"user_excerpt\": \"权重共享呢，就是一对输入和输出特征图之间共用同一组k×k的权重，所以权重数量比全连接那种N×N少太多了\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完卷积层那块，跟你唠唠。卷积层其实就是卷积神经网络里最核心的那部分，专门用来从图像里抽那些比较复杂的特征。它有两个挺关键的设计，一个是局部连接，一个是权重共享。局部连接是说，算一个输出的时候，不用把整张图所有输入都拉进来，只要k×"
+    },
+    {
+      "sample_id": "s004",
+      "kp": "多输入/输出特征图的卷积运算",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"一个卷积核就负责抓一种特征，所以要是我们想同时抓好几种特征，那就得多弄几个不同的卷积核，每个卷积核算出来的那个输出特征图就代表一种特征\"}, {\"ref\": \"p2\", \"user_excerpt\": \"输入特征图有几个通道，卷积核就必须有几个通道，这俩数得对上，不然没法算\"}, {\"ref\": \"p3\", \"user_excerpt\": \"每个输入通道的那个子矩阵跟它对应的卷积核做二维卷积，然后把各个通道的结果加起来，才得到最后那个输出值\"}, {\"ref\": \"p4\", \"user_excerpt\": \"输出通道数跟卷积核组数是挂钩的，比如你想输出2个特征图，那卷积核数量就得翻倍，变成两组\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，这块儿其实挺好理解的。你想啊，一个卷积核就负责抓一种特征，所以要是我们想同时抓好几种特征，那就得多弄几个不同的卷积核，每个卷积核算出来的那个输出特征图就代表一种特征。然后有个坑得注意，输入特征图有几个通道，卷积核就必须有几个通道，这俩数"
+    },
+    {
+      "sample_id": "s005",
+      "kp": "卷积层的局部连接与权重共享",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"卷积层算是卷积神经网络里最核心的部件了，专门用来从图片里抠出那些比较复杂的特征\"}, {\"ref\": \"p2\", \"user_excerpt\": \"局部连接是说，算一个输出值的时候，不用把整张图所有输入都拉进来，只要看一小块就行，比如k乘k那么大的一个窗口，而不是全部输入\"}, {\"ref\": \"p3\", \"user_excerpt\": \"权重共享呢，就是一对输入和输出特征图之间，共用同一组k乘k的权重，不是每个位置都换一套。这么一来，权重数量比全连接网络那种N乘N的少太多了\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看了卷积层那块儿，挺有意思的。卷积层算是卷积神经网络里最核心的部件了，专门用来从图片里抠出那些比较复杂的特征。它有两个特别关键的设计，一个叫局部连接，一个叫权重共享。局部连接是说，算一个输出值的时候，不用把整张图所有输入都拉进来，只"
+    },
+    {
+      "sample_id": "s006",
+      "kp": "多输入/输出特征图的卷积运算",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"用好几个不一样的卷积核去扫图像，每个核专门抓一种特征，比如有的抓边缘、有的抓纹理，最后每个核扫出来的那张图就代表一种特征\"}, {\"ref\": \"p2\", \"user_excerpt\": \"你输入进来的图有几个通道，卷积核就得有几个通道，这俩必须对上，不能一个三一个四\"}, {\"ref\": \"p3\", \"user_excerpt\": \"每个输入通道跟它对应的那个卷积核先做二维卷积，算完再把各个通道的结果加在一起，才得到输出上的那个值\"}, {\"ref\": \"p4\", \"user_excerpt\": \"输出想要几张特征图，就得准备几组卷积核，比如你想输出两张，那卷积核的数量就得翻倍，一组变两组\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看了那个多通道卷积的部分，其实挺好理解的。就是说啊，咱们用好几个不一样的卷积核去扫图像，每个核专门抓一种特征，比如有的抓边缘、有的抓纹理，最后每个核扫出来的那张图就代表一种特征。然后有个关键点，你输入进来的图有几个通道，卷积核就得有"
+    },
+    {
+      "sample_id": "s007",
+      "kp": "多输入/输出特征图的卷积运算",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p4"
+      ],
+      "missed": [
+        "p3"
+      ],
+      "expected_missed": [
+        "p3"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p4\"], \"missed_refs\": [\"p3\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"一个卷积核就负责抓一种特征，比如有的抓边缘、有的抓纹理，所以每个输出特征图就代表一种特征\"}, {\"ref\": \"p2\", \"user_excerpt\": \"输入特征图有多少个通道，卷积核就得有多少个通道，这俩必须对上\"}, {\"ref\": \"p4\", \"user_excerpt\": \"输出通道数其实就决定了你要用几组卷积核，比如你想输出两个特征图，那卷积核数量就得翻倍，变成两组\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我跟你讲这个多输入输出特征图的卷积，其实挺好理解的。你想啊，一个卷积核就负责抓一种特征，比如有的抓边缘、有的抓纹理，所以每个输出特征图就代表一种特征。然后关键来了，输入特征图有多少个通道，卷积核就得有多少个通道，这俩必须对上，不能一个三"
+    },
+    {
+      "sample_id": "s008",
+      "kp": "卷积神经网络及其任务",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "missed": [
+        "p2"
+      ],
+      "expected_missed": [
+        "p2"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p3\", \"p4\", \"p5\"], \"missed_refs\": [\"p2\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"说白了就是一种特别常用来处理图像数据的神经网络\"}, {\"ref\": \"p3\", \"user_excerpt\": \"比如图像分类，就是给它一张图，让它判断上面是牛、羊、猪还是狗\"}, {\"ref\": \"p4\", \"user_excerpt\": \"不过一张图片上经常不止一个物体，所以还得靠基于卷积神经网络的目标检测算法来搞定\"}, {\"ref\": \"p5\", \"user_excerpt\": \"另外它还能自动生成新的图像\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "咱们刚学的那节讲卷积神经网络，说白了就是一种特别常用来处理图像数据的神经网络。它能干的事儿挺多的，比如图像分类，就是给它一张图，让它判断上面是牛、羊、猪还是狗。不过一张图片上经常不止一个物体，所以还得靠基于卷积神经网络的目标检测算法来搞定。"
+    },
+    {
+      "sample_id": "s009",
+      "kp": "局部连接与权重共享",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [
+        "p4"
+      ],
+      "expected_missed": [
+        "p4"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [\"p4\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"图像里相邻的像素点很可能属于同一个物体，离得远的点之间联系就比较松散了\"}, {\"ref\": \"p2\", \"user_excerpt\": \"同一张图片里不同位置可以用同一套卷积系数，也就是同样的突触权重\"}, {\"ref\": \"p3\", \"user_excerpt\": \"每一组权重其实是在抽取图像的某一种特征\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我跟你讲讲我刚看的那部分。卷积神经网络处理图像的时候有两个挺巧妙的设计，一个是局部连接，一个是权重共享。局部连接是这么回事：图像里相邻的像素点很可能属于同一个物体，离得远的点之间联系就比较松散了，所以每个神经元不用去看整张图，只看一小块"
+    },
+    {
+      "sample_id": "s010",
+      "kp": "卷积层的局部连接与权重共享",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p2",
+        "p3"
+      ],
+      "missed": [
+        "p1"
+      ],
+      "expected_missed": [
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\", \"p3\"], \"missed_refs\": [\"p1\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"局部连接就是说，算一个输出的时候，它只看k×k那么一小块输入，不是把全部输入都拉进来算\"}, {\"ref\": \"p3\", \"user_excerpt\": \"权重共享呢，就是一对输入和输出特征图之间共用同一组k×k的权重，不是每个位置都各有一套，这样一来权重数量比全连接那种N×N少太多了\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我跟你讲讲卷积层那个局部连接和权重共享啊。局部连接就是说，算一个输出的时候，它只看k×k那么一小块输入，不是把全部输入都拉进来算，所以连接数少很多。权重共享呢，就是一对输入和输出特征图之间共用同一组k×k的权重，不是每个位置都各有一套，"
+    },
+    {
+      "sample_id": "s011",
+      "kp": "多输入/输出特征图的卷积运算",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p1"
+      ],
+      "expected_missed": [
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\", \"p3\", \"p4\"], \"missed_refs\": [\"p1\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"输入特征图有多少个通道，卷积核也必须有多少个通道，这俩得对上，不能一个多一个少\"}, {\"ref\": \"p3\", \"user_excerpt\": \"每个输入通道那个子矩阵跟对应的卷积核做二维卷积，然后把各个通道算出来的结果加在一起，才得到输出里的那个值\"}, {\"ref\": \"p4\", \"user_excerpt\": \"输出通道数决定用几组卷积核，比如你想输出两个特征图，那卷积核的数量就得翻倍\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我跟你讲一下多输入输出特征图的卷积是怎么回事。就是输入特征图有多少个通道，卷积核也必须有多少个通道，这俩得对上，不能一个多一个少。算的时候呢，每个输入通道那个子矩阵跟对应的卷积核做二维卷积，然后把各个通道算出来的结果加在一起，才得到输出里的"
+    },
+    {
+      "sample_id": "s012",
+      "kp": "卷积神经网络的总体结构（VGG16）",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p2",
+        "p5"
+      ],
+      "expected_missed": [
+        "p2",
+        "p5"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p3\", \"p4\"], \"missed_refs\": [\"p2\", \"p5\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"最核心的就是卷积层，它是最重要的，每个卷积层里有一组卷积核，专门去抽某种特征，而且输入输出特征图的尺寸一般变化不大\"}, {\"ref\": \"p3\", \"user_excerpt\": \"拿224×224×3的输入来说吧，特征图尺寸会一路从224×224变成112×112、56×56，最后降到7×7\"}, {\"ref\": \"p4\", \"user_excerpt\": \"特征数量是越来越多的，第一组卷积层是64种，第二组到128种，最后一组能到512种\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我看了VGG16这块，感觉最核心的就是卷积层，它是最重要的，每个卷积层里有一组卷积核，专门去抽某种特征，而且输入输出特征图的尺寸一般变化不大。拿224×224×3的输入来说吧，特征图尺寸会一路从224×224变成112×112、56×56，"
+    },
+    {
+      "sample_id": "s013",
+      "kp": "卷积运算的过程",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"每到一个地方就把重叠的那块跟卷积核对应位置乘起来再加到一起，算出一个数来\"}, {\"ref\": \"p2\", \"user_excerpt\": \"拿一个卷积核在输入矩阵上挨着挨着挪\"}, {\"ref\": \"p3\", \"user_excerpt\": \"你要是只用单个卷积核的话，它只能抓出一种特征\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我看了这节讲卷积运算的过程，说白了就是拿一个卷积核在输入矩阵上挨着挨着挪，每到一个地方就把重叠的那块跟卷积核对应位置乘起来再加到一起，算出一个数来。这么一路弄下来就得到一串输出值。不过有个点挺关键的，就是你要是只用单个卷积核的话，它只能"
+    },
+    {
+      "sample_id": "s014",
+      "kp": "卷积运算转换为矩阵相乘",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p2"
+      ],
+      "expected_missed": [
+        "p2",
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p3\", \"p4\"], \"missed_refs\": [\"p2\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"它把滑动窗口里的数据拉成矩阵，卷积核也拉成列向量，这样卷积就变成矩阵乘法了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"这么搞乘加次数其实没变，但数据是连续存的，访存速度快了不少，而且还能直接调BLAS、MKL这些矩阵乘法库来加速\"}, {\"ref\": \"p4\", \"user_excerpt\": \"就是重叠窗口的数据会被冗余存着，说白了就是拿空间换时间\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我跟你讲，书上那个卷积转矩阵相乘的做法挺有意思的。它把滑动窗口里的数据拉成矩阵，卷积核也拉成列向量，这样卷积就变成矩阵乘法了。这么搞乘加次数其实没变，但数据是连续存的，访存速度快了不少，而且还能直接调BLAS、MKL这些矩阵乘法库来加速"
+    },
+    {
+      "sample_id": "s015",
+      "kp": "多输入/输出特征图的卷积运算",
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "judge_status": "ok",
+      "covered": [
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p1"
+      ],
+      "expected_missed": [],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\", \"p3\", \"p4\"], \"missed_refs\": [\"p1\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"卷积核的通道数得跟输入特征图的通道数对上，不然没法算\"}, {\"ref\": \"p3\", \"user_excerpt\": \"多通道的时候，每个输入通道的小矩阵跟对应的卷积核做二维卷积，最后把各通道的结果加起来就是输出那个值\"}, {\"ref\": \"p4\", \"user_excerpt\": \"输出通道数决定卷积核组数，比如输出两个特征图，卷积核数量就得翻倍\"}], \"needs_clarification\": true, \"conflict\": {\"has_conflict\": true, \"note\": \"用户把“每个卷积核提取一种特征、每个输出特征图代表一种特征”理解成“输出特征图反过来决定卷积核要提取什么”，因果方向与教材相反；教材是不同卷积核提取不同特征，从而产生对应的输出特征图。\"}}",
+      "response": "我刚看了多输入输出特征图那块卷积，其实说白了就是，卷积核的通道数得跟输入特征图的通道数对上，不然没法算。然后多通道的时候，每个输入通道的小矩阵跟对应的卷积核做二维卷积，最后把各通道的结果加起来就是输出那个值。还有输出通道数决定卷积核组数，比"
+    },
+    {
+      "sample_id": "s016",
+      "kp": "卷积神经网络及其任务",
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"卷积神经网络就是那种专门拿来处理图像数据的神经网络，挺常用的\"}, {\"ref\": \"p2\", \"user_excerpt\": \"它整个结构大概分这么几块：卷积层、池化层、全连接层，最后还有个softmax层\"}, {\"ref\": \"p3\", \"user_excerpt\": \"它也能做图像分类，比如判断图片上那动物是牛、羊、猪还是狗\"}, {\"ref\": \"p4\", \"user_excerpt\": \"一张图片上经常不止一个物体，所以得用基于卷积神经网络的目标检测算法去处理\"}, {\"ref\": \"p5\", \"user_excerpt\": \"另外还能用卷积神经网络自动生成新的图像\"}], \"needs_clarification\": true, \"conflict\": {\"has_conflict\": true, \"note\": \"用户最后说“因为图片上不止一个物体，所以图像分类才得靠目标检测算法来做”，把图像分类与目标检测的因果关系说反了：教材中图像分类是基础任务，因一张图往往不止一个物体，才需要目标检测算法，而非图像分类要靠目标检测来实现。\"}}",
+      "response": "哎，我刚看完这一节，跟你唠唠。卷积神经网络就是那种专门拿来处理图像数据的神经网络，挺常用的。它整个结构大概分这么几块：卷积层、池化层、全连接层，最后还有个softmax层。然后有个点我觉得挺关键，就是一张图片上经常不止一个物体，所以得用基于"
+    },
+    {
+      "sample_id": "s017",
+      "kp": "局部连接与权重共享",
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p2"
+      ],
+      "expected_missed": [],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p3\", \"p4\"], \"missed_refs\": [\"p2\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"图像里视觉上的联系本来就是局部的，挨着的像素点大概率是同一个物体上的，隔得老远的点之间关系就没那么紧密了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"每一组权重负责从图像里抽一种特征出来\"}, {\"ref\": \"p4\", \"user_excerpt\": \"这两点合在一起，权重数量就少了很多，参数一少就不容易过拟合了\"}], \"needs_clarification\": true, \"conflict\": {\"has_conflict\": true, \"note\": \"用户把权重共享的因果关系说反了：教材中权重共享指不同位置使用同样的卷积系数，而用户说成“因为用了同样的卷积系数，所以不同位置才能共享权重”，把结果当成了原因，且未说明“一张图片中不同位置可用同样卷积系数”这一要点。\"}}",
+      "response": "哎，我刚看完这一节，感觉挺有意思的。它讲的是卷积神经网络里两个特别关键的设计，一个叫局部连接，一个叫权重共享。局部连接这块，道理其实挺直观的，就是图像里视觉上的联系本来就是局部的，挨着的像素点大概率是同一个物体上的，隔得老远的点之间关系就没"
+    },
+    {
+      "sample_id": "s018",
+      "kp": "卷积层的局部连接与权重共享",
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"卷积层就是CNN里最核心的那块嘛，它靠局部连接和权重共享来抽图像特征\"}, {\"ref\": \"p2\", \"user_excerpt\": \"局部连接就是说算一个输出不用看全部输入，只要k×k那么一小块输入就够了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"权重共享呢，就是一对输入输出特征图共用同一组k×k的权重，所以权重数比全连接的N×N少得多\"}], \"needs_clarification\": true, \"conflict\": {\"has_conflict\": true, \"note\": \"用户把“卷积层能抽取较复杂特征”与“卷积层是CNN主要组成部分”理解为因果关系（因特征复杂才成为主力），教材原文是并列陈述，未表达该因果，属于理解偏差，需澄清。\"}}",
+      "response": "哎我刚看完卷积层那节，跟你唠唠。卷积层就是CNN里最核心的那块嘛，它靠局部连接和权重共享来抽图像特征，权重数量比全连接少太多了。局部连接就是说算一个输出不用看全部输入，只要k×k那么一小块输入就够了。权重共享呢，就是一对输入输出特征图共用同"
+    },
+    {
+      "sample_id": "s019",
+      "kp": "局部连接与权重共享",
+      "expected": "off_topic",
+      "actual": "off_topic",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"off_topic\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎你问的这个我还真说不上来，这节课我走神了，笔记也没记全，要不你问问别人？"
+    },
+    {
+      "sample_id": "s020",
+      "kp": "卷积层的局部连接与权重共享",
+      "expected": "off_topic",
+      "actual": "off_topic",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"off_topic\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎你问的这个我刚好看到，不过说实话我脑子里现在全是食堂那事儿，今天中午排队排了二十分钟结果那个窗口还关了，气死我了。你刚说啥来着？哦对，那个我看了但是一时半会儿真讲不出来，等我回头翻翻笔记再跟你说吧。"
+    },
+    {
+      "sample_id": "s021",
+      "kp": "矩阵乘向量单元",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"其实就是把好几个内积单元堆一块儿拼出来的，它们共用同一份激活值，但各自用的权重不一样\"}, {\"ref\": \"p2\", \"user_excerpt\": \"权重之间是不重叠的，所以能拆开存，给每个内积单元配一个离得特别近的小快存储器专门放它那份权重\"}, {\"ref\": \"p3\", \"user_excerpt\": \"激活值那边呢，反正大家都要读同一个向量，就合成一次读取然后广播出去\"}, {\"ref\": \"p4\", \"user_excerpt\": \"这么弄完运算密度就从0.78涨到2.33了，要是4×4那种规模的单元能到3.5\"}, {\"ref\": \"p5\", \"user_excerpt\": \"寒武纪里就是拿这个当矩阵运算单元用的\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哦那个矩阵乘向量单元啊，其实就是把好几个内积单元堆一块儿拼出来的，它们共用同一份激活值，但各自用的权重不一样。权重之间是不重叠的，所以能拆开存，给每个内积单元配一个离得特别近的小快存储器专门放它那份权重。激活值那边呢，反正大家都要读同一个向"
+    },
+    {
+      "sample_id": "s022",
+      "kp": "用内积单元时分复用完成矩阵运算",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"三重循环，最里面那层其实就是拿行向量和列向量做内积，外面两层就是一个个遍历输出矩阵的元素\"}, {\"ref\": \"p2\", \"user_excerpt\": \"用一个内积单元，它一个周期就能把最内层那个循环搞定，所以每个周期就出一个输出数据\"}, {\"ref\": \"p3\", \"user_excerpt\": \"拿2×2的矩阵来说吧，四个周期依次算出来就是av+bx、ay+bz、cv+dx、cy+dz\"}, {\"ref\": \"p4\", \"user_excerpt\": \"地址那块是调度单元根据矩阵尺寸还有便笺存储器的起始地址去推算每个周期访问哪儿，权重好像可以转置着存，让一行对应一列那样\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "就是那个朴素矩阵乘法嘛，三重循环，最里面那层其实就是拿行向量和列向量做内积，外面两层就是一个个遍历输出矩阵的元素。然后我们用一个内积单元，它一个周期就能把最内层那个循环搞定，所以每个周期就出一个输出数据。拿2×2的矩阵来说吧，四个周期依次算"
+    },
+    {
+      "sample_id": "s023",
+      "kp": "深度学习处理器架构概览",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"它里面的运算部件是照着矩阵运算的路子来搭的，访存的时候也不是一个一个来，是拿张量或者矩阵当单位整块整块地弄\"}, {\"ref\": \"p2\", \"user_excerpt\": \"多个核心之间是用片上网络连起来的，芯片和芯片之间还有个多芯片互联网络来扩规模\"}, {\"ref\": \"p3\", \"user_excerpt\": \"这章大概就是从计算、存储、通信这三块去讲基本硬件模块怎么设计\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "那个深度学习处理器嘛，我记得它里面的运算部件是照着矩阵运算的路子来搭的，访存的时候也不是一个一个来，是拿张量或者矩阵当单位整块整块地弄。然后多个核心之间是用片上网络连起来的，芯片和芯片之间还有个多芯片互联网络来扩规模。这章大概就是从计算、存"
+    },
+    {
+      "sample_id": "s024",
+      "kp": "矩阵乘法单元的空间展开与并行计算",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"一维堆叠和二维堆叠控制方式是一样的，只是把时间上的先后变成了空间上的并列\"}, {\"ref\": \"p2\", \"user_excerpt\": \"每周期算的东西就从输出矩阵的一个数据变成一行甚至全部数据了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"二维阵列里每列的内积单元共享激活值行向量，每行共享权重列向量\"}, {\"ref\": \"p4\", \"user_excerpt\": \"便笺存储器同时给出多行激活值和多列权重广播出去，一周期就能出全部结果\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "矩阵乘法单元其实就是把原来时分复用的先后顺序摊开成二维的内积单元阵列，一维堆叠和二维堆叠控制方式是一样的，只是把时间上的先后变成了空间上的并列。这样每周期算的东西就从输出矩阵的一个数据变成一行甚至全部数据了。二维阵列里每列的内积单元共享激活"
+    },
+    {
+      "sample_id": "s025",
+      "kp": "三种运算单元的分工",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"MFU是最主要的运算器，专门高效跑卷积和矩阵运算\"}, {\"ref\": \"p2\", \"user_excerpt\": \"VFU负责池化、均一化、激活函数这些非矩阵运算，效率也挺高\"}, {\"ref\": \"p3\", \"user_excerpt\": \"SFU主要是提供控制能力，处理那些矩阵和向量单元搞不定的少数运算，保证功能完备\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "寒武纪架构里其实有三种运算单元分工干活：MFU是最主要的运算器，专门高效跑卷积和矩阵运算；VFU负责池化、均一化、激活函数这些非矩阵运算，效率也挺高；SFU主要是提供控制能力，处理那些矩阵和向量单元搞不定的少数运算，保证功能完备。"
+    },
+    {
+      "sample_id": "s026",
+      "kp": "三种运算单元的分工",
+      "expected": "partial",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，这一节讲的是寒武纪架构里三种运算单元的分工，我大概记了一下，就是MFU、VFU、SFU这三个，嗯，就这些。"
+    },
+    {
+      "sample_id": "s027",
+      "kp": "内积单元的构成与运算密度",
+      "expected": "partial",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我刚看完这节，感觉就是一堆名词堆在那儿。内积单元、向量乘法器、加法树、一级BLAS算子、运算密度，还有0.6、0.78、极限1这几个数。反正就是这些词，具体怎么串起来的我还没太捋顺，先记着这几个名字吧。"
+    },
+    {
+      "sample_id": "s028",
+      "kp": "矩阵乘法单元",
+      "expected": "partial",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎我刚看完矩阵乘法单元这块，里面提到几个词儿，我给你念念啊：矩阵乘法单元、矩阵乘向量单元、共享权重向量、内积单元、权重存储器外提、运算密度1.17。就这些名词，具体咋回事我还没细琢磨呢。"
+    },
+    {
+      "sample_id": "s029",
+      "kp": "矩阵乘向量单元",
+      "expected": "partial",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "missed": [],
+      "expected_missed": [
+        "p1"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"它其实就是把一堆内积单元堆在一起搭出来的\"}, {\"ref\": \"p2\", \"user_excerpt\": \"权重之间是互不交叠的，所以可以分割开来存，给每个内积单元配一个贴得特别近的小而快的局部权重存储器\"}, {\"ref\": \"p3\", \"user_excerpt\": \"激活值向量呢，各个内积单元都要同时用到它，那就干脆合并成一次访问，直接广播出去\"}, {\"ref\": \"p4\", \"user_excerpt\": \"运算密度就从0.78涨到2.33了，要是4×4规模的单元，运算密度能到3.5\"}, {\"ref\": \"p5\", \"user_excerpt\": \"寒武纪架构就是拿这个矩阵乘向量单元当矩阵运算单元用的\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎我跟你说，这节讲的那个矩阵乘向量单元挺有意思的。它其实就是把一堆内积单元堆在一起搭出来的，不过重点不在这个搭法本身，而在它怎么省访问开销。你想啊，权重之间是互不交叠的，所以可以分割开来存，给每个内积单元配一个贴得特别近的小而快的局部权重存"
+    },
+    {
+      "sample_id": "s030",
+      "kp": "用内积单元时分复用完成矩阵运算",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p1"
+      ],
+      "expected_missed": [
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\", \"p3\", \"p4\"], \"missed_refs\": [\"p1\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"一个内积单元一个周期就能把最里面那层循环干完，也就是说每个周期就能蹦出一个输出数据来\"}, {\"ref\": \"p3\", \"user_excerpt\": \"拿2×2的矩阵举个例子吧，四个周期下来，依次算出来的就是av+bx、ay+bz、cv+dx、cy+dz\"}, {\"ref\": \"p4\", \"user_excerpt\": \"是调度单元根据矩阵的尺寸还有便笺存储器的起始地址自己推算出来的，每个周期该访问哪儿它都给你算好。另外还有个细节，权重可以转置着存，这样一行正好对应一列\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎我跟你说，这个内积单元时分复用的搞法挺有意思的。你看啊，咱们平时算矩阵，一个内积单元一个周期就能把最里面那层循环干完，也就是说每个周期就能蹦出一个输出数据来，节奏特别稳。拿2×2的矩阵举个例子吧，四个周期下来，依次算出来的就是av+bx、"
+    },
+    {
+      "sample_id": "s031",
+      "kp": "深度学习处理器架构概览",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p2",
+        "p3"
+      ],
+      "missed": [
+        "p1"
+      ],
+      "expected_missed": [
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\", \"p3\"], \"missed_refs\": [\"p1\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"一个是片上网络，也就是NoC，把多个深度学习处理器核心连在一块芯片上；另一个是多芯片互联网络，把多个芯片再连起来\"}, {\"ref\": \"p3\", \"user_excerpt\": \"本章的思路是从计算、存储、通信这三个方面去探索基本硬件模块的设计\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎我跟你说，这节讲深度学习处理器架构，我读下来感觉挺有意思的。它一上来先给你铺了个大背景，说这类处理器整体上是怎么个组织法，然后重点落在两个互联层次上——一个是片上网络，也就是NoC，把多个深度学习处理器核心连在一块芯片上；另一个是多芯片互"
+    },
+    {
+      "sample_id": "s032",
+      "kp": "矩阵乘法单元的空间展开与并行计算",
+      "expected": "too_short",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "就是铺开算"
+    },
+    {
+      "sample_id": "s033",
+      "kp": "三种运算单元的分工",
+      "expected": "too_short",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "就是分三块干活"
+    },
+    {
+      "sample_id": "s034",
+      "kp": "三种运算单元的分工",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"MFU是矩阵运算单元，是最主要的运算器，卷积和矩阵运算都靠它高效地跑\"}, {\"ref\": \"p2\", \"user_excerpt\": \"VFU是向量运算单元，专门处理池化、均一化、激活函数这些非矩阵运算，干这些活儿它相对高效\"}, {\"ref\": \"p3\", \"user_excerpt\": \"SFU是标量运算单元，主要提供控制能力，还负责那些极少数矩阵、向量单元搞不定的运算，保证整个功能是完备的\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我跟你讲讲寒武纪架构里那三种运算单元是怎么分工的。它其实把活儿分得很清楚：MFU是矩阵运算单元，是最主要的运算器，卷积和矩阵运算都靠它高效地跑；VFU是向量运算单元，专门处理池化、均一化、激活函数这些非矩阵运算，干这些活儿它相对高效；SFU"
+    },
+    {
+      "sample_id": "s035",
+      "kp": "内积单元的构成与运算密度",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"内积单元其实就是在向量乘法器后面接了一棵加法树，乘法器把对应元素乘起来，加法树再把这些乘积加成一个结果。\"}, {\"ref\": \"p2\", \"user_excerpt\": \"它属于一级BLAS算子，单看向量乘法那一步，运算密度是固定的0.33。\"}, {\"ref\": \"p3\", \"user_excerpt\": \"长度2的时候是0.6，长度4到0.78，再继续加长就越来越接近1这个极限。\"}, {\"ref\": \"p4\", \"user_excerpt\": \"计算周期指的是完成一次完整计算要花的时间，它不一定就是一个时钟周期，可能对应好几个时钟周期。\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "内积单元其实就是在向量乘法器后面接了一棵加法树，乘法器把对应元素乘起来，加法树再把这些乘积加成一个结果。它属于一级BLAS算子，单看向量乘法那一步，运算密度是固定的0.33。不过整个内积单元规模变大时，运算密度会往上走：长度2的时候是0.6"
+    },
+    {
+      "sample_id": "s036",
+      "kp": "矩阵乘法单元",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\", \"p5\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"矩阵乘向量单元那个运算模式，跟全连接层、卷积层是一回事，所以在推理场景里硬件利用率是最高的\"}, {\"ref\": \"p2\", \"user_excerpt\": \"矩阵乘向量在BLAS里算二级算子，矩阵乘法是三级算子，三级那个才能拿来当训练架构的基本运算\"}, {\"ref\": \"p3\", \"user_excerpt\": \"就是让好几个矩阵乘向量单元共享同一个权重向量，然后继续往上堆内积单元，这样就拼成矩阵乘法单元了\"}, {\"ref\": \"p4\", \"user_excerpt\": \"权重存储器得外提出来，这么一搞权重访问开销又回来了，运算密度暂时掉到1.17\"}, {\"ref\": \"p5\", \"user_excerpt\": \"达芬奇架构就是用矩阵乘法单元当它的矩阵运算单元的\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎我跟你讲，这一节其实挺有意思的。矩阵乘向量单元那个运算模式，跟全连接层、卷积层是一回事，所以在推理场景里硬件利用率是最高的。不过呢，矩阵乘向量在BLAS里算二级算子，矩阵乘法是三级算子，三级那个才能拿来当训练架构的基本运算。那怎么从向量升"
+    }
+  ],
+  "confusion": {
+    "complete": {
+      "complete": 15,
+      "partial": 0,
+      "incorrect": 0
+    },
+    "partial": {
+      "complete": 1,
+      "partial": 9,
+      "incorrect": 0
+    },
+    "incorrect": {
+      "complete": 0,
+      "partial": 0,
+      "incorrect": 4
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+
+# 运行时数据：数据库、上传的教材、日志
+# 教材有版权，数据库含真实学习记录，都不入库
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/books/
+*.epub
+*.pdf
+
+# 内网穿透：可执行文件 55MB，日志无意义
+cloudflared.exe
+cf.out
+cf.err
+
+# 评测中间产物（正式的 candidates / test_candidates / report 要提交）
+data/eval/*.bak
+data/eval/*.tmp
+
+# 编辑器
+.vscode/
+.idea/

@@ -1,0 +1,446 @@
+{
+  "provider": "deepseek",
+  "results": [
+    {
+      "sample_id": "s001",
+      "kp": "人工智能、机器学习、神经网络与深度学习的关系",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"人工智能是最大的那个圈，里面装了好多东西，机器学习只是其中一块，还有计算机视觉、符号逻辑这些也都算人工智能的分支\"}, {\"ref\": \"p2\", \"user_excerpt\": \"机器学习自己下面又分了好几种，像人工神经网络、贝叶斯网络、决策树、线性回归，都是机器学习里的子分支\"}, {\"ref\": \"p3\", \"user_excerpt\": \"现在最主流的机器学习方法就是人工神经网络，而神经网络里最先进的技术是深度学习\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我跟你捋一下这几个东西的关系啊。人工智能是最大的那个圈，里面装了好多东西，机器学习只是其中一块，还有计算机视觉、符号逻辑这些也都算人工智能的分支。然后机器学习自己下面又分了好几种，像人工神经网络、贝叶斯网络、决策树、线性回归，都是机器学习里"
+    },
+    {
+      "sample_id": "s002",
+      "kp": "监督学习与无监督学习",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"机器学习这东西按训练数据有没有标签来分，就分成两大类，一个叫监督学习，一个叫无监督学习。\"}, {\"ref\": \"p2\", \"user_excerpt\": \"监督学习呢，就是拿有标签的数据去建一个模型函数，然后用这个模型去预测新数据的标签。\"}, {\"ref\": \"p3\", \"user_excerpt\": \"无监督学习就不一样了，它用的是没标签的数据，目的是把数据本身的内在性质和规律给揭示出来。\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完那一节，跟你唠唠。机器学习这东西按训练数据有没有标签来分，就分成两大类，一个叫监督学习，一个叫无监督学习。监督学习呢，就是拿有标签的数据去建一个模型函数，然后用这个模型去预测新数据的标签。无监督学习就不一样了，它用的是没标签的数"
+    },
+    {
+      "sample_id": "s003",
+      "kp": "线性回归",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"线性回归说白了就是想从一堆数据点里找出背后的规律，做法是拟合一条直线或者超平面，让所有数据点到这条线的距离加起来最小，这条线的参数其实就代表了那个规律。\"}, {\"ref\": \"p2\", \"user_excerpt\": \"如果只有一个变量，那就是一元线性回归，w1是斜率，w0是纵截距；变量变成n个的时候，就用多元线性回归模型来搞定。\"}, {\"ref\": \"p3\", \"user_excerpt\": \"预测值和真实值的差在样本量足够大的时候是服从均值为0、方差为σ²的高斯分布的，然后从最大似然函数就能推出平方和形式的损失函数。\"}, {\"ref\": \"p4\", \"user_excerpt\": \"找最优参数用的是梯度下降法，先算损失函数在当前点的梯度，然后沿着负梯度方向按学习率η去调整参数，这样一步步迭代下去。\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "线性回归说白了就是想从一堆数据点里找出背后的规律，做法是拟合一条直线或者超平面，让所有数据点到这条线的距离加起来最小，这条线的参数其实就代表了那个规律。如果只有一个变量，那就是一元线性回归，w1是斜率，w0是纵截距；变量变成n个的时候，就用"
+    },
+    {
+      "sample_id": "s004",
+      "kp": "感知机的损失函数与参数求解",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"其实就是把所有分错的点到那个超平面S的距离加起来，就是说分不开的时候，也得跟那些分错的点离得比较近才行\"}, {\"ref\": \"p2\", \"user_excerpt\": \"那些误分类的点满足-yj(wᵀxj+b)>0，把绝对值去掉以后，总距离就是-Σ yj(wᵀxj+b)/‖w‖，因为‖w‖是个常数嘛，所以损失函数就能简化成对误分类点求和的-yj(wᵀxj+b)\"}, {\"ref\": \"p3\", \"user_excerpt\": \"这个损失函数里变量只有w和b，分别对w和b求偏导，然后用梯度下降法去最小化它\"}, {\"ref\": \"p4\", \"user_excerpt\": \"具体用的是随机梯度下降，就是随机挑一个误分类的样本，以η为步长去更新w和b，这样一轮轮迭代，损失函数就不断变小，一直到0或者逼近0\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我跟你讲讲感知机那个损失函数和怎么求参数吧。它这个损失函数啊，其实就是把所有分错的点到那个超平面S的距离加起来，就是说分不开的时候，也得跟那些分错的点离得比较近才行。那些误分类的点满足-yj(wᵀxj+b)>0，把绝对值去掉以后，总距离就是"
+    },
+    {
+      "sample_id": "s005",
+      "kp": "线性回归",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"就是找一条线去贴合那些数据点，让所有点到这条线的距离加起来最小，那条线的参数其实就藏着数据里的规律\"}, {\"ref\": \"p2\", \"user_excerpt\": \"一个变量的时候就是一元线性回归，w1是斜率，w0是截距；变量多了就变成多元的模型了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"样本够多的话好像是服从均值为0、方差σ²的高斯分布，从最大似然能推出平方和那种损失函数\"}, {\"ref\": \"p4\", \"user_excerpt\": \"找最优参数就用梯度下降，算一下当前点的梯度，往负梯度方向按学习率η调参数，一直迭代下去\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "嗯，线性回归嘛，就是找一条线去贴合那些数据点，让所有点到这条线的距离加起来最小，那条线的参数其实就藏着数据里的规律。一个变量的时候就是一元线性回归，w1是斜率，w0是截距；变量多了就变成多元的模型了。然后那个误差，样本够多的话好像是服从均值"
+    },
+    {
+      "sample_id": "s006",
+      "kp": "感知机的损失函数与参数求解",
+      "expected": "complete",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"拿那些分错的点到那个超平面的距离加起来，反正就是分不开的时候也得跟分错的点差不多近\"}, {\"ref\": \"p2\", \"user_excerpt\": \"那些分错的点有个条件，就是-yj(wᵀxj+b)得大于0，把绝对值去掉以后总距离就是负的求和yj(wᵀxj+b)再除以‖w‖，不过‖w‖是个常数，所以损失函数就简化成对误分类点求和的那个负的yj(wᵀxj+b)了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"里面变量就w和b，分别对它们求偏导，然后用梯度下降去最小化\"}, {\"ref\": \"p4\", \"user_excerpt\": \"随机挑一个分错的样本，用η当步长去更新w和b，一直迭代，让损失函数越来越小，最后到0或者差不多到0就差不多了\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "嗯，就是那个感知机嘛，它得有个东西来衡量分得好不好，我记得是拿那些分错的点到那个超平面的距离加起来，反正就是分不开的时候也得跟分错的点差不多近。然后那些分错的点有个条件，就是-yj(wᵀxj+b)得大于0，把绝对值去掉以后总距离就是负的求和"
+    },
+    {
+      "sample_id": "s007",
+      "kp": "感知机的损失函数与参数求解",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p4"
+      ],
+      "missed": [
+        "p3"
+      ],
+      "expected_missed": [
+        "p3"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p4\"], \"missed_refs\": [\"p3\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"它拿所有分错的点到超平面的总距离当损失函数，就是说哪怕分不开，也得让分错的点离超平面尽量近一点。\"}, {\"ref\": \"p2\", \"user_excerpt\": \"那些误分类点有个特点，就是满足 -yj(wᵀxj+b)>0 这个条件。把绝对值去掉之后，总距离就是负的 Σ yj(wᵀxj+b) 再除以 ‖w‖。因为 ‖w‖ 是个常数嘛，不影响最小化的方向，所以损失函数就能简化成对误分类点求和的那个 -yj(wᵀxj+b)。\"}, {\"ref\": \"p4\", \"user_excerpt\": \"然后求解的时候用随机梯度下降，每次随机挑一个误分类的样本，拿 η 当步长去更新 w 和 b，这么一轮轮迭代下去，损失函数就不断变小，最后降到 0 或者非常接近 0 就差不多了。\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "老师刚讲完感知机这块，我跟你捋一下啊。感知机找那个超平面，怎么衡量分得好不好呢？它拿所有分错的点到超平面的总距离当损失函数，就是说哪怕分不开，也得让分错的点离超平面尽量近一点。那些误分类点有个特点，就是满足 -yj(wᵀxj+b)>0 这个"
+    },
+    {
+      "sample_id": "s008",
+      "kp": "人工智能、机器学习、神经网络与深度学习的关系",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p2",
+        "p3"
+      ],
+      "missed": [
+        "p1"
+      ],
+      "expected_missed": [
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\", \"p3\"], \"missed_refs\": [\"p1\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"机器学习下面其实分好多子分支，像人工神经网络、贝叶斯网络、决策树、线性回归这些，都算它的子分支\"}, {\"ref\": \"p3\", \"user_excerpt\": \"现在最主流的机器学习方法就是人工神经网络，而神经网络里最先进的技术是深度学习\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完这节，跟你唠唠。机器学习下面其实分好多子分支，像人工神经网络、贝叶斯网络、决策树、线性回归这些，都算它的子分支。然后现在最主流的机器学习方法就是人工神经网络，而神经网络里最先进的技术是深度学习。就这么个层层往下套的关系。"
+    },
+    {
+      "sample_id": "s009",
+      "kp": "监督学习与无监督学习",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2"
+      ],
+      "missed": [
+        "p3"
+      ],
+      "expected_missed": [
+        "p3"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\"], \"missed_refs\": [\"p3\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"机器学习这块儿按训练数据有没有标签来分，就分成两大类，一类叫监督学习，一类叫无监督学习\"}, {\"ref\": \"p2\", \"user_excerpt\": \"监督学习呢，就是拿有标签的数据去建一个模型函数，然后用这个模型去预测新数据的标签\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完这一节，跟你唠唠。机器学习这块儿按训练数据有没有标签来分，就分成两大类，一类叫监督学习，一类叫无监督学习。监督学习呢，就是拿有标签的数据去建一个模型函数，然后用这个模型去预测新数据的标签。就这么个事儿。"
+    },
+    {
+      "sample_id": "s010",
+      "kp": "线性回归",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [
+        "p4"
+      ],
+      "expected_missed": [
+        "p4"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [\"p4\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"它说白了就是想找出一堆数据点背后藏着的规律，具体做法就是拟合一条直线，让所有数据点到这条直线的距离加起来最小，这条直线的参数其实就是那个规律本身。\"}, {\"ref\": \"p2\", \"user_excerpt\": \"一元线性回归就一个变量，w1是斜率，w0是纵截距；要是变量变成n个，那就得用多元线性回归模型了。\"}, {\"ref\": \"p3\", \"user_excerpt\": \"预测值和真实值之间的误差，在样本量足够大的时候是服从均值为0、方差为σ²的高斯分布的，然后从最大似然函数就能推出平方和那种形式的损失函数。\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看完线性回归这节，跟你唠唠。它说白了就是想找出一堆数据点背后藏着的规律，具体做法就是拟合一条直线，让所有数据点到这条直线的距离加起来最小，这条直线的参数其实就是那个规律本身。然后一元线性回归就一个变量，w1是斜率，w0是纵截距；要是"
+    },
+    {
+      "sample_id": "s011",
+      "kp": "监督学习与无监督学习",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p2"
+      ],
+      "missed": [
+        "p1",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p3"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p2\"], \"missed_refs\": [\"p1\", \"p3\"], \"evidence\": [{\"ref\": \"p2\", \"user_excerpt\": \"监督学习就是拿那种已经标好答案的数据去建一个模型函数，然后这个函数能对新来的数据预测出它的标签\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，我刚看了机器学习那部分，有个点挺清楚的——监督学习就是拿那种已经标好答案的数据去建一个模型函数，然后这个函数能对新来的数据预测出它的标签。就这么回事儿。"
+    },
+    {
+      "sample_id": "s012",
+      "kp": "线性回归",
+      "expected": "partial",
+      "actual": "partial",
+      "judge_status": "ok",
+      "covered": [
+        "p3",
+        "p4"
+      ],
+      "missed": [
+        "p1",
+        "p2"
+      ],
+      "expected_missed": [
+        "p2",
+        "p1"
+      ],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p3\", \"p4\"], \"missed_refs\": [\"p1\", \"p2\"], \"evidence\": [{\"ref\": \"p3\", \"user_excerpt\": \"预测值和真实值之间的误差，当样本量足够大的时候是服从高斯分布的，均值是0、方差是σ²，然后从最大似然函数推下来，损失函数就变成了平方和那种形式\"}, {\"ref\": \"p4\", \"user_excerpt\": \"求最优参数用的是梯度下降法，就是先算损失函数在当前点的梯度，然后沿着负梯度方向按学习率η去调参数，这样一步步迭代下去\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "今天看了线性回归这块，感觉核心就是拿直线或者超平面去套数据。有个挺关键的点是，预测值和真实值之间的误差，当样本量足够大的时候是服从高斯分布的，均值是0、方差是σ²，然后从最大似然函数推下来，损失函数就变成了平方和那种形式。求最优参数用的是梯"
+    },
+    {
+      "sample_id": "s013",
+      "kp": "线性回归",
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "missed": [
+        "p4"
+      ],
+      "expected_missed": [],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\"], \"missed_refs\": [\"p4\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"它其实就是想从一堆散点里找出背后的规律，说白了就是拟合一条直线，让所有数据点到这条直线的距离加起来最小，那条直线的参数就是我们要找的规律。\"}, {\"ref\": \"p2\", \"user_excerpt\": \"一元的时候只有一个变量，w1是斜率，w0是纵截距；变量多到n个就用多元线性回归了。\"}, {\"ref\": \"p3\", \"user_excerpt\": \"预测值和真实值的差在样本足够多时是服从均值0、方差σ²的高斯分布的，然后从最大似然函数能推出平方和那种损失函数。\"}], \"needs_clarification\": true, \"conflict\": {\"has_conflict\": true, \"note\": \"用户说梯度下降是“沿着正梯度方向按学习率η去调参数”，与教材原文“沿负梯度方向调整参数”相矛盾，方向说反了。\"}}",
+      "response": "我刚看完线性回归这节，跟你唠唠。它其实就是想从一堆散点里找出背后的规律，说白了就是拟合一条直线，让所有数据点到这条直线的距离加起来最小，那条直线的参数就是我们要找的规律。一元的时候只有一个变量，w1是斜率，w0是纵截距；变量多到n个就用多元"
+    },
+    {
+      "sample_id": "s014",
+      "kp": "感知机的损失函数与参数求解",
+      "expected": "incorrect",
+      "actual": "complete",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "missed": [],
+      "expected_missed": [],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"missed_refs\": [], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"损失函数其实就是把所有误分类点到超平面S的距离加起来，就是说分不开的时候也得跟分错的点比较接近嘛\"}, {\"ref\": \"p2\", \"user_excerpt\": \"误分类点满足-yj(wᵀxj+b)>0，然后去掉绝对值之后总距离是-Σ yj(wᵀxj+b)/‖w‖，因为‖w‖是常数，所以损失函数就简化成对误分类点求和的-yj(wᵀxj+b)了\"}, {\"ref\": \"p3\", \"user_excerpt\": \"这个损失函数里变量就w和b两个，分别对它们求偏导，然后用梯度下降法去最小化\"}, {\"ref\": \"p4\", \"user_excerpt\": \"随机梯度下降就是随机挑一个误分类样本，以η为步长更新w和b，一直迭代让损失函数不断减小，直到0或者逼近0\"}], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "我刚看了感知机那部分，损失函数其实就是把所有误分类点到超平面S的距离加起来，就是说分不开的时候也得跟分错的点比较接近嘛。这个损失函数里变量就w和b两个，分别对它们求偏导，然后用梯度下降法去最小化。随机梯度下降就是随机挑一个误分类样本，以η为"
+    },
+    {
+      "sample_id": "s015",
+      "kp": "人工智能、机器学习、神经网络与深度学习的关系",
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "judge_status": "ok",
+      "covered": [
+        "p1",
+        "p2"
+      ],
+      "missed": [
+        "p3"
+      ],
+      "expected_missed": [],
+      "state_after": "PROBE",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"relevant\", \"covered_refs\": [\"p1\", \"p2\"], \"missed_refs\": [\"p3\"], \"evidence\": [{\"ref\": \"p1\", \"user_excerpt\": \"人工智能是最大的那个圈，里面装着机器学习，还有计算机视觉、符号逻辑这些分支\"}, {\"ref\": \"p2\", \"user_excerpt\": \"机器学习往下又分人工神经网络、贝叶斯网络、决策树、线性回归这些子分支\"}, {\"ref\": \"p3\", \"user_excerpt\": \"我觉得现在最主流的机器学习方法应该是深度学习吧，然后人工神经网络是深度学习里面最先进的技术\"}], \"needs_clarification\": true, \"conflict\": {\"has_conflict\": true, \"note\": \"用户把包含关系说反了：教材原文是“目前最主流的机器学习方法是人工神经网络，而人工神经网络中最先进的技术是深度学习”，用户却说“最主流的机器学习方法是深度学习，人工神经网络是深度学习里面最先进的技术”。\"}}",
+      "response": "我刚看完这节，感觉关系其实挺清楚的。人工智能是最大的那个圈，里面装着机器学习，还有计算机视觉、符号逻辑这些分支。机器学习往下又分人工神经网络、贝叶斯网络、决策树、线性回归这些子分支。不过有个地方我可能理解得不太对，我觉得现在最主流的机器学习"
+    },
+    {
+      "sample_id": "s016",
+      "kp": "多层感知机（MLP）",
+      "expected": "partial",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，这一节讲的是多层感知机，就是两层神经网络那种。里面涉及到的术语有输入、隐层、输出层、权重矩阵、偏置、非线性激活函数、参数、训练样本量、训练速度。就这些词，具体怎么串起来我还没太捋顺，反正概念就是这些。"
+    },
+    {
+      "sample_id": "s017",
+      "kp": "人工智能、机器学习、神经网络与深度学习的关系",
+      "expected": "off_topic",
+      "actual": "off_topic",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"off_topic\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎，今天食堂那个新窗口的麻辣香锅真挺香的，排队排了快二十分钟，不过值了。你中午吃的啥？"
+    },
+    {
+      "sample_id": "s018",
+      "kp": "监督学习与无监督学习",
+      "expected": "off_topic",
+      "actual": "off_topic",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"off_topic\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "哎你问的这个我刚好看到教材那节，不过你问的好像不是这个吧？我有点没太跟上你的问题，你是想问哪部分来着？"
+    },
+    {
+      "sample_id": "s019",
+      "kp": "监督学习与无监督学习",
+      "expected": "too_short",
+      "actual": "off_topic",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"off_topic\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "就是卷一下"
+    },
+    {
+      "sample_id": "s020",
+      "kp": "线性回归",
+      "expected": "too_short",
+      "actual": "too_short",
+      "judge_status": "degraded",
+      "covered": [],
+      "missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "expected_missed": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "state_after": "READ",
+      "probe_target": null,
+      "model_raw": "{\"relevance\": \"too_short\", \"covered_refs\": [], \"missed_refs\": [\"p1\", \"p2\", \"p3\", \"p4\"], \"evidence\": [], \"needs_clarification\": false, \"conflict\": {\"has_conflict\": false, \"note\": \"\"}}",
+      "response": "就是找条线拟合数据。"
+    }
+  ],
+  "confusion": {
+    "complete": {
+      "complete": 6,
+      "partial": 0,
+      "incorrect": 0,
+      "too_short": 0
+    },
+    "partial": {
+      "complete": 0,
+      "partial": 6,
+      "incorrect": 0,
+      "too_short": 1
+    },
+    "incorrect": {
+      "complete": 1,
+      "partial": 0,
+      "incorrect": 2,
+      "too_short": 0
+    },
+    "too_short": {
+      "complete": 0,
+      "partial": 0,
+      "incorrect": 0,
+      "too_short": 1
+    }
+  }
+}

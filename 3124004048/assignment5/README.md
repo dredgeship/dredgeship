@@ -12,7 +12,7 @@ pip install -r requirements.txt
 # 离线跑通一轮（不需要 API Key）
 python -m app.demo
 
-# 接口冒烟测试（8 项）
+# 全量冒烟测试（45+ 项断言）
 python -m tests.smoke_test
 
 # 极简界面：http://127.0.0.1:8000
@@ -71,6 +71,7 @@ python -m tools.check_page     # 前端内嵌脚本语法
 - **下一轮**：小结页直接开下一轮，只排没读过的点，轮次号递增
 - **复习轮**：把标记为「待复习」的知识点单独排一轮，不用整章重来
 - **判定可推翻**：摘"已讲清"之后会展示判定依据（引用了你的哪句话），小结里可以改回「待复习」
+- **变式出题**：小结页和章节总览里，任何状态的知识点都能「练一道」。答对后可自己确认掌握，但这个来源记成 `practice`，和复述验证的 `recall` 分开——练习答错**不会**推翻复述结论
 
 ## 对外演示（内网穿透）
 
@@ -128,17 +129,31 @@ $env:DEEPSEEK_API_KEY="sk-..."
 
 ```
 app/
-  schema.sql       11 张表：book/chapter/source_chunk/knowledge_point/key_point/
-                   kp_chunk/reading_session/session_step/recall_attempt/probe/model_call
+  schema.sql       16 张表：book / chapter / source_chunk / knowledge_point / key_point /
+                   kp_chunk / kp_hint / reading_session / session_plan / session_round_item /
+                   session_step / recall_attempt / probe / model_call /
+                   variant_question / variant_attempt
   contracts.py     模型输出的结构化契约 + 校验（不用 assert）
   statemachine.py  状态与转移表
   session.py       会话编排：事件 → 状态 → 该给人看什么
-  pipeline.py      extract / evaluate / probe / judge / summary 五段调用
-  ingest.py        pdf / txt / md → 页 → 章节 → 原文片段
+  pipeline.py      extract / evaluate / probe / judge / summary / variant 调用
+  ingest.py        pdf / txt / md / epub / docx → 章节 → 原文片段（保留 heading_path）
+  planning.py      轮次规划：按预计耗时切分，不按个数切
+  progress.py      学习进度：四状态口径、有效时长（排除挂机）、里程碑
   llm.py           mock（离线）+ deepseek，含调用日志
-  server.py        极简评估页（FastAPI 单页）
+  server.py        单页界面（FastAPI）：书架 / 总览 / 导图 / 学习 / 小结 / 变式练习
   demo.py          离线演示：打印完整状态轨迹
-tests/smoke_test.py
+run.py             启动脚本（解决 Windows 下的 sys.path 问题）
+tools/
+  reextract.py         清空重抽知识点
+  reingest.py          重建章节与片段
+  check_coverage.py    六类质量诊断
+  diag_section.py      某一小节的专项体检（原文 / 知识点 / 归属 / 重复）
+  gen_eval_samples.py  生成评测样本（规则定意图 + 模型写措辞）
+  run_eval.py          跑评测：混淆矩阵 + 两类错误 + 要点级 P/R/F1
+  migrate_must.py      must 历史数据纠偏（带备份）
+data/eval/         评测样本与报告（36 条开发集 + 20 条独立测试集）
+tests/             7 个测试文件，约 45 项断言
 docs/
   技术规格-定稿.md   冻结的约定，改设计先改这里
   答辩PPT大纲与讲稿.md
@@ -161,17 +176,22 @@ docs/
 - 轮次规划：按预计耗时切分（smart / by_count / whole），可调
 - 章节总览：**学习总览**（进度环、主题状态）与**结构导图**（教材目录树）两种视图
 - 学习进度：已讲清 / 待复习 / 学习中 / 未开始，含有效时长与里程碑
-- 知识点编辑：改名 / 简释 / 目标 / 要点，软删除与恢复
+- 知识点编辑：改名 / 简释 / 目标 / **考察要点增删** / **`must` 调整** / 软删除与恢复
 - 并发抽取 + 进度轮询（一章 36 批从十几分钟降到约 3 分钟）
+- **变式出题**：三种题型（改数值 / 改条件 / 反向提问），答对可自主确认掌握
+- **两类证据分开记**：`clear_source` 区分「复述验证」与「练习确认」，互不冒充、互不推翻
+- **评测**：56 条人工标注样本（36 开发集 + 20 独立测试集，知识点零重叠），**假阳性 0%**
+- **内网穿透已实测**：`cloudflared` 公网可访问，步骤与坑都写在本文件下方
+- **答辩材料**：`docs/` 三份已更新（含评测方法论、EPUB 结构解析、进度口径）
 
 **未做**
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 评测集 | ❌ | 人工标注 10~20 条复述，测判定的假阴性率。**这是最有说服力的答辩材料**，比口头说"准"强 |
-| 变式出题 | ❌ | 基于 `key_points` 生成改数值/改条件/反向提问，答错回写待复习 |
-| 内网穿透上线 | ❌ | `cloudflared` 流程写在下面，但没实测过 |
-| 答辩材料 | ⚠️ | `docs/` 里三份还是早期版本，EPUB 结构、并发抽取、进度口径都没写进去 |
 | 全书视图 | ❌ | 只在章节维度统计，没有整本书的进度 |
 | 概念关系图 | ❌ | 需要真实的概念前置/因果关系，不能靠模型联想编 |
-| 遗忘曲线 | ❌ | 明确不做：没有复习数据支撑，做出来只是装饰 |
+| 变式题多题缓存 | ❌ | 现在每点一次调一次模型。要做成「每个知识点维护多道候选题」需处理知识点修改后的缓存失效 |
+| 总览页状态筛选 | ❌ | 知识点多时想只看「待复习」，目前没有筛选 |
+| 评测脚本的长度守卫路径 | ⚠️ | `run_eval.py` 直接调 `evaluate_recall`，绕过了 session 层的 8 字拦截，这条路径没覆盖 |
+| 遗忘曲线 | 🚫 | 明确不做：没有复习数据支撑，做出来只是装饰 |
+| 综合掌握度打分 | 🚫 | 明确不做：与「不打分、只给缺口」的定位冲突 |

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>书架 · 书脉伴读</title>
+<style>
+  :root{--ink:#1a1f36;--sub:#6b7280;--line:#e6e8ef;--brand:#3b5bdb;--warn:#f76707;--bg:#f7f8fb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  button{font:inherit;border-radius:10px;padding:11px 18px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .book-list{display:flex;flex-direction:column;gap:8px}
+  .book-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+  .book-item:hover{border-color:#c7cbe0;background:#fafbff}
+  .book-main{flex:1;min-width:0}
+  .book-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .book-meta{font-size:12px;color:var(--sub);margin-top:3px}
+  .seg-btn{font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--sub)}
+  .muted{color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>书脉 · 伴读评估台</h1>
+  <div class="sub">一次只读一屏，读完讲给我听</div>
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:10px">
+      ① 书架：点一本书继续读，或上传新教材（pdf / txt / md / epub / docx，≤ 200MB）。
+      <b>有 epub 就传 epub</b>——它自带章节结构，比转 txt 靠正则猜准得多。
+    </div>
+
+    <div class="book-list">
+      <div class="book-item">
+        <div class="book-main">
+          <div class="book-title">智能计算系统</div>
+          <div class="book-meta">EPUB · 19 章 · 学过 12/399 个知识点</div>
+        </div>
+        <button class="seg-btn">删除</button>
+      </div>
+
+      <div class="book-item">
+        <div class="book-main">
+          <div class="book-title">数据结构（C 语言版）</div>
+          <div class="book-meta">PDF · 10 章 · 学过 0/120 个知识点</div>
+        </div>
+        <button class="seg-btn">删除</button>
+      </div>
+
+      <div class="book-item">
+        <div class="book-main">
+          <div class="book-title">深度学习（花书）</div>
+          <div class="book-meta">EPUB · 20 章 · 学过 45/310 个知识点</div>
+        </div>
+        <button class="seg-btn">删除</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <button class="primary">上传并解析</button>
+      <button>载入示例教材</button>
+      <button>状态轨迹</button>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

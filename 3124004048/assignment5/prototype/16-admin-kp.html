@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理工作台 · 知识点管理 · 书脉伴读</title>
+<style>
+  :root{--ink:#1a1f36;--sub:#6b7280;--line:#e6e8ef;--brand:#3b5bdb;--warn:#f76707;--bg:#f7f8fb;
+    --ok:#12b76a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+  .wrap.wide{max-width:1080px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:14px}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#eef2ff;color:var(--brand);margin-bottom:14px}
+  .kp-name{font-size:21px;font-weight:600;margin:0 0 12px}
+  .brief{font-size:15px;line-height:1.85;color:#374151;white-space:pre-wrap}
+  .src{margin-top:18px;border-left:3px solid var(--line);padding-left:14px;color:var(--sub);font-size:13px;line-height:1.8}
+  .src b{color:var(--brand);font-weight:600}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  button{font:inherit;border-radius:10px;padding:11px 18px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.warn{border-color:var(--warn);color:var(--warn)}
+  textarea{width:100%;min-height:96px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical;line-height:1.7}
+  input[type=text],select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .q{font-size:16px;line-height:1.8;background:#fff8f0;border:1px solid #ffe0c2;border-radius:12px;padding:16px;margin:14px 0}
+  .banner{background:#fff8f0;border:1px solid #ffd8a8;border-left:4px solid var(--warn);border-radius:10px;
+    padding:12px 14px;font-size:13px;line-height:1.8;margin-bottom:16px}
+  .fb{font-size:14px;line-height:1.8;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+  .fb.ok{border-left:3px solid var(--ok)}
+  .fb.warn{border-left:3px solid var(--warn)}
+  .hint{font-size:13px;color:var(--sub);margin-top:8px}
+  .seg-btn{font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--sub)}
+  .muted{color:var(--sub);font-size:13px}
+  .tag{font-size:12px;padding:1px 8px;border-radius:6px;background:#f3f4f6;color:var(--sub);margin-left:6px}
+  .tag.clear{background:#e7f7ee;color:#0f8a4d}
+  .tag.needs_review{background:#fff4e6;color:var(--warn)}
+  .tag.prac{background:#e8f0ff;color:#3b5bdb}
+  .plan-list{margin:16px 0 2px}
+  .plan-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .plan-idx{width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#eef2ff;color:var(--brand);font-size:12px;flex:none}
+  .plan-name{flex:1}
+  .ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(#12b76a 0 4%, #e6e8ef 4% 100%);
+    display:flex;align-items:center;justify-content:center;margin:0 auto}
+  .ring b{width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat .s{flex:1;min-width:110px;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+  .stat .s b{display:block;font-size:20px}
+  .stat .s span{font-size:12px;color:var(--sub)}
+  .grp{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;overflow:hidden}
+  .grp-h{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:14px}
+  .grp-b{padding:4px 14px 10px}
+  .item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .item:last-child{border-bottom:none}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .dot.clear{background:#12b76a}
+  .dot.needs_review{background:var(--warn)}
+  .dot.unread{background:#c9cdd6}
+  .tree{font-size:14px;line-height:2}
+  .tree .lv1{font-weight:600;margin-top:6px}
+  .tree .lv2{padding-left:22px;color:#374151}
+  .tree .lv3{padding-left:44px;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#f3f4f6;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line)}
+  .navbar{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;margin-bottom:16px}
+  .navbar a{flex:1;text-align:center;padding:9px 6px;border-radius:8px;font-size:13px;color:var(--sub);text-decoration:none}
+  .navbar a.on{background:#eef2ff;color:var(--brand);font-weight:600}
+  .cards4{display:flex;gap:12px;margin-bottom:14px}
+  .cards4 .c{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .cards4 .c b{font-size:24px;display:block}
+  .cards4 .c span{font-size:12px;color:var(--sub)}
+  .form-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .form-row label{width:140px;font-size:14px;color:var(--sub);flex:none}
+  .form-row input[type=text],.form-row select{flex:1}
+  .note{background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:10px 14px;font-size:12px;color:#8c6d1f;margin-top:14px}
+  /* 管理工作台：左侧导航 */
+  .layout{display:flex;gap:16px;align-items:flex-start}
+  .side{width:200px;flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:20px}
+  .side-title{font-size:13px;font-weight:600;padding:6px 10px 10px;color:var(--ink)}
+  .side a{display:block;padding:9px 10px;border-radius:8px;font-size:13px;color:var(--sub);text-decoration:none;margin-bottom:2px}
+  .side a.on{background:#eef2ff;color:var(--brand);font-weight:600}
+  .content{flex:1;min-width:0}
+  /* 状态标记：已实现 / 数据已具备·UI规划中 / 设计规划 */
+  .status{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:2px;font-weight:400}
+  .status.done{background:#e7f7ee;color:#0f8a4d}
+  .status.plan{background:#e8f0ff;color:#3b5bdb}
+  .status.design{background:#f3f4f6;color:#6b7280}
+</style>
+</head>
+<body>
+<div class="wrap wide">
+
+  <div class="layout">
+    <div class="side"><div class="side-title">管理工作台</div><a class="" href="#">管理概览</a><a class="" href="#">教材资源</a><a class="on" href="#">知识点管理</a><a class="" href="#">学习档案</a><a class="" href="#">评测中心</a><a class="" href="#">系统设置</a></div>
+    <div class="content">
+      <div class="card">
+        <div class="kp-name">知识点管理 <span class="status done">已实现</span></div>
+        <div class="row" style="margin-top:0;margin-bottom:12px">
+          <select><option>全部章节</option><option>第2章 机器学习</option><option>第3章 深度学习</option></select>
+          <select><option>全部状态</option><option>待审核</option><option>已通过</option></select>
+          <button class="primary">筛选</button>
+        </div>
+        <table>
+          <tr><th>章节</th><th>知识点</th><th>类型</th><th>要点数</th><th>引文</th><th>操作</th></tr>
+          <tr><td>2.4.2.1</td><td>sigmoid 激活函数</td><td>core</td><td>4</td><td>✓</td><td><button class="seg-btn">查看</button> <button class="seg-btn">编辑</button> <button class="seg-btn">下架</button></td></tr>
+          <tr><td>2.4.2.2</td><td>梯度消失问题</td><td>core</td><td>3</td><td>✓</td><td><button class="seg-btn">查看</button> <button class="seg-btn">编辑</button> <button class="seg-btn">下架</button></td></tr>
+          <tr><td>4.6 驱动范例</td><td>PyTorch：动态计算图与易用性</td><td>supporting</td><td>2</td><td>—</td><td><button class="seg-btn">查看</button> <button class="seg-btn">下架</button></td></tr>
+        </table>
+        <div class="muted" style="margin-top:10px">知识点编辑（改名/简释/目标/要点/must/软删除恢复）在前台章节总览已实现，此页收敛为全局管理视图。</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

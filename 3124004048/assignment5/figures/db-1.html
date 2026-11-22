@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:false, theme:'default', themeVariables:{fontFamily:'"Microsoft YaHei"'},
+  flowchart:{htmlLabels:false}, sequence:{useMaxWidth:false},
+  themeCSS:'text, .nodeLabel, .edgeLabel, span, div { font-family: "Microsoft YaHei" !important; }'});</script>
+<style>*{font-family:"Microsoft YaHei",sans-serif !important} body{margin:0;background:#fff;padding:24px} .mermaid{display:inline-block}</style>
+</head><body>
+<div class="mermaid">
+erDiagram
+    BOOK ||--o{ CHAPTER : "包含章节"
+    BOOK ||--o{ SOURCE_CHUNK : "切分原文"
+    CHAPTER ||--o{ SOURCE_CHUNK : "包含片段"
+    CHAPTER ||--o{ KNOWLEDGE_POINT : "抽取知识点"
+    KNOWLEDGE_POINT ||--o{ KEY_POINT : "考察要点"
+    KNOWLEDGE_POINT ||--o{ KP_HINT : "脚手架内容"
+    KNOWLEDGE_POINT }o--o{ SOURCE_CHUNK : "kp_chunk 溯源"
+    BOOK ||--o{ READING_SESSION : "发起会话"
+    CHAPTER ||--o{ READING_SESSION : "会话目标"
+    READING_SESSION ||--|| SESSION_PLAN : "轮次规划"
+    READING_SESSION ||--o{ SESSION_ROUND_ITEM : "轮次成员"
+    KNOWLEDGE_POINT ||--o{ SESSION_ROUND_ITEM : "排入轮次"
+    READING_SESSION ||--o{ SESSION_STEP : "步骤流水"
+    READING_SESSION ||--o{ RECALL_ATTEMPT : "复述判定"
+    KNOWLEDGE_POINT ||--o{ RECALL_ATTEMPT : "被判定"
+    RECALL_ATTEMPT ||--o{ PROBE : "缺口追问"
+    KNOWLEDGE_POINT ||--o{ VARIANT_QUESTION : "变式题"
+    VARIANT_QUESTION ||--o{ VARIANT_ATTEMPT : "变式作答"
+
+</div>
+<script>mermaid.run({querySelector:'.mermaid'});</script>
+</body></html>

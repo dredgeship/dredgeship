@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:false, theme:'default', themeVariables:{fontFamily:'"Microsoft YaHei"'},
+  flowchart:{htmlLabels:false}, sequence:{useMaxWidth:false},
+  themeCSS:'text, .nodeLabel, .edgeLabel, span, div { font-family: "Microsoft YaHei" !important; }'});</script>
+<style>*{font-family:"Microsoft YaHei",sans-serif !important} body{margin:0;background:#fff;padding:24px} .mermaid{display:inline-block}</style>
+</head><body>
+<div class="mermaid">
+flowchart TB
+    subgraph 表现层
+        UI["单页 Web 界面<br/>书架 / 总览 / 导图 / 学习 / 小结 / 变式练习"]
+    end
+    subgraph 应用层
+        SERVER["app/server.py<br/>FastAPI 路由 · 27 个接口"]
+        SESSION["app/session.py<br/>会话编排（状态机）"]
+        PIPELINE["app/pipeline.py<br/>抽取 / 判定 / 追问 / 变式题"]
+        PLANNING["app/planning.py<br/>轮次规划"]
+        PROGRESS["app/progress.py<br/>学习进度统计"]
+        INGEST["app/ingest.py<br/>教材解析与切片"]
+    end
+    subgraph 数据层
+        DB["app/db.py<br/>轻量数据访问层"]
+        SQLITE[("SQLite<br/>data/app.db")]
+    end
+    subgraph 外部服务
+        LLM["大语言模型<br/>DeepSeek / mock"]
+    end
+    UI --> SERVER
+    SERVER --> SESSION --> PIPELINE
+    SERVER --> PLANNING
+    SERVER --> PROGRESS
+    SERVER --> INGEST
+    SERVER --> DB --> SQLITE
+    PIPELINE --> LLM
+    INGEST --> DB
+
+</div>
+<script>mermaid.run({querySelector:'.mermaid'});</script>
+</body></html>

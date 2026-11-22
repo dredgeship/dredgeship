@@ -1,0 +1,70 @@
+classDiagram
+    class Book {
+        +TEXT id
+        +TEXT title
+        +TEXT format
+        +TEXT status
+    }
+    class Chapter {
+        +TEXT id
+        +TEXT book_id
+        +TEXT parent_id
+        +TEXT title
+        +INT level
+        +INT order_no
+    }
+    class SourceChunk {
+        +TEXT id
+        +TEXT chapter_id
+        +TEXT heading_path
+        +TEXT content
+    }
+    class KnowledgePoint {
+        +TEXT id
+        +TEXT chapter_id
+        +TEXT name
+        +TEXT brief
+        +TEXT kind
+        +TEXT explain_level
+        +TEXT clear_source
+    }
+    class KeyPoint {
+        +TEXT id
+        +TEXT kp_id
+        +TEXT ref
+        +TEXT content
+        +INT must
+    }
+    class ReadingSession {
+        +TEXT id
+        +TEXT state
+        +TEXT cursor_kp_id
+    }
+    class RecallAttempt {
+        +TEXT id
+        +TEXT session_id
+        +TEXT kp_id
+        +TEXT user_text
+    }
+    class Probe {
+        +TEXT id
+        +TEXT recall_attempt_id
+        +INT depth
+    }
+    class VariantQuestion {
+        +TEXT id
+        +TEXT kp_id
+        +TEXT question
+        +TEXT answer
+    }
+
+    Book "1" --> "*" Chapter : 包含
+    Chapter "1" --> "*" SourceChunk : 切分
+    Chapter "1" --> "*" KnowledgePoint : 抽取
+    KnowledgePoint "1" --> "*" KeyPoint : 考察
+    KnowledgePoint "*" --> "*" SourceChunk : kp_chunk 溯源
+    Book "1" --> "*" ReadingSession : 会话
+    ReadingSession "1" --> "*" RecallAttempt : 判定
+    KnowledgePoint "1" --> "*" RecallAttempt : 被判定
+    RecallAttempt "1" --> "*" Probe : 追问
+    KnowledgePoint "1" --> "*" VariantQuestion : 变式题

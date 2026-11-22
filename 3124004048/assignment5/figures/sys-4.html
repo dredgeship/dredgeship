@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:false, theme:'default', themeVariables:{fontFamily:'"Microsoft YaHei"'},
+  flowchart:{htmlLabels:false}, sequence:{useMaxWidth:false},
+  themeCSS:'text, .nodeLabel, .edgeLabel, span, div { font-family: "Microsoft YaHei" !important; }'});</script>
+<style>*{font-family:"Microsoft YaHei",sans-serif !important} body{margin:0;background:#fff;padding:24px} .mermaid{display:inline-block}</style>
+</head><body>
+<div class="mermaid">
+sequenceDiagram
+    participant U as 用户
+    participant S as server
+    participant P as pipeline
+    participant L as LLM
+    participant D as SQLite
+
+    U->>S: 提交复述文本
+    S->>P: evaluate_recall(kp, text)
+    P->>D: 读取 key_point（3~5 条要点）
+    P->>L: 判定请求（要点 + 复述）
+    L-->>P: {covered_refs, missed_refs, evidence}
+    P->>D: 写入 recall_attempt（含证据）
+    P-->>S: 判定结果
+    S-->>U: 展示覆盖/缺失 + 用户原话证据
+    alt 有缺口
+        S->>U: 进入追问（锁定缺失要点）
+    else 全讲清
+        S->>U: 进入下一个知识点
+    end
+
+</div>
+<script>mermaid.run({querySelector:'.mermaid'});</script>
+</body></html>

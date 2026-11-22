@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:false, theme:'default', themeVariables:{fontFamily:'"Microsoft YaHei"'},
+  flowchart:{htmlLabels:false}, sequence:{useMaxWidth:false},
+  themeCSS:'text, .nodeLabel, .edgeLabel, span, div { font-family: "Microsoft YaHei" !important; }'});</script>
+<style>*{font-family:"Microsoft YaHei",sans-serif !important} body{margin:0;background:#fff;padding:24px} .mermaid{display:inline-block}</style>
+</head><body>
+<div class="mermaid">
+flowchart LR
+    EVAL["EVALUATE<br/>判定结果"] -->|"missed_refs=[p2]"| ROUTE["程序路由<br/>锁定 p2"]
+    ROUTE -->|"生成追问"| PROBE["PROBE<br/>第 N 层提示"]
+    PROBE -->|"用户回答"| CHECK["程序校验<br/>target_ref==p2"]
+    CHECK -->|"表达出"| CLEAR["clear<br/>下一个知识点"]
+    CHECK -->|"未答出,<3层"| PROBE
+    CHECK -->|"3层失败"| REVIEW["needs_review<br/>待复习"]
+
+</div>
+<script>mermaid.run({querySelector:'.mermaid'});</script>
+</body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:false, theme:'default', themeVariables:{fontFamily:'"Microsoft YaHei"'},
+  flowchart:{htmlLabels:false}, sequence:{useMaxWidth:false},
+  themeCSS:'text, .nodeLabel, .edgeLabel, span, div { font-family: "Microsoft YaHei" !important; }'});</script>
+<style>*{font-family:"Microsoft YaHei",sans-serif !important} body{margin:0;background:#fff;padding:24px} .mermaid{display:inline-block}</style>
+</head><body>
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> PLAN
+    PLAN --> READ : 开始学习
+    READ --> RECALL : 我懂了
+    READ --> FALLBACK : 我不确定
+    FALLBACK --> RECALL : 看懂了
+    FALLBACK --> FALLBACK : 还不懂(≤3次)
+    FALLBACK --> SUMMARY : 先跳过
+    RECALL --> EVALUATE : 提交复述
+    EVALUATE --> PROBE : 有缺口
+    EVALUATE --> READ : 全讲清(下一个)
+    PROBE --> EVALUATE : 追问通过
+    PROBE --> PROBE : 未答出(升层,≤3层)
+    PROBE --> SUMMARY : 3层失败/直接讲
+    READ --> PAUSED : 先歇会儿
+    RECALL --> PAUSED : 先歇会儿
+    PAUSED --> READ : 继续
+    SUMMARY --> PLAN : 开始下一轮
+    SUMMARY --> [*]
+
+</div>
+<script>mermaid.run({querySelector:'.mermaid'});</script>
+</body></html>

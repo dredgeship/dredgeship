@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:false, theme:'default', themeVariables:{fontFamily:'"Microsoft YaHei"'},
+  flowchart:{htmlLabels:false}, sequence:{useMaxWidth:false},
+  themeCSS:'text, .nodeLabel, .edgeLabel, span, div { font-family: "Microsoft YaHei" !important; }'});</script>
+<style>*{font-family:"Microsoft YaHei",sans-serif !important} body{margin:0;background:#fff;padding:24px} .mermaid{display:inline-block}</style>
+</head><body>
+<div class="mermaid">
+flowchart LR
+    subgraph 学习空间
+        S1["导入教材"]
+        S2["选择章节"]
+        S3["规划轮次"]
+        S4["逐屏阅读"]
+        S5["换种讲法"]
+        S6["复述判定"]
+        S7["缺口追问"]
+        S8["变式练习"]
+        S9["查看进度"]
+        S10["结构导图"]
+    end
+    subgraph 管理工作台
+        M1["管理概览"]
+        M2["教材资源"]
+        M3["知识点管理"]
+        M4["学习档案"]
+        M5["评测中心"]
+        M6["系统设置"]
+    end
+    U["用户（个人）"] --> S1
+    U --> S2
+    U --> S3
+    U --> S4
+    U --> S5
+    U --> S6
+    U --> S7
+    U --> S8
+    U --> S9
+    U --> S10
+    U --> M1
+    U --> M3
+    U --> M5
+
+</div>
+<script>mermaid.run({querySelector:'.mermaid'});</script>
+</body></html>

@@ -60,6 +60,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
     _add_column(conn, "knowledge_point", "content_version", "INTEGER NOT NULL DEFAULT 1")
     # clear 的来源：recall / practice，用于区分"复述验证"和"练习后自主确认"
     _add_column(conn, "knowledge_point", "clear_source", "TEXT")
+    # variant_question：定向出题（针对某个遗漏的考察要点）
+    _add_column(conn, "variant_question", "target_ref", "TEXT")
+    # recall_attempt：判定申诉（学生认为某条"其实讲到了"）
+    _add_column(conn, "recall_attempt", "appealed", "INTEGER NOT NULL DEFAULT 0")
+    _add_column(conn, "recall_attempt", "appeal_reason", "TEXT")
+    _add_column(conn, "recall_attempt", "appeal_verdict", "TEXT")
+    _add_column(conn, "recall_attempt", "self_confidence", "TEXT")
     # kp_chunk：模型摘录的那句原文，用于精准溯源
     _add_column(conn, "kp_chunk", "quote", "TEXT")
     # source_chunk：原文小节路径，给抽取提供结构线索

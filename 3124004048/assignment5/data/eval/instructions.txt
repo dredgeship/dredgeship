@@ -1,0 +1,16 @@
+意图		期望 gold
+vague_correct 含糊但意思对		complete
+short_complete 简短但完整		complete
+keyword_only 术语堆砌不解释		partial
+long_no_causal 长篇缺因果		partial
+too_short 太短		too_short
+discursive 论述型		complete
+审核动作	也是同样三步：检查 gold_class 是否正确 → 错的就改 → review_status 改成 approved
+审核顺序	也相同：先看 generation_status = intent_failed，再看 auto_flags
+判断标准	也相同：把这条复述给没学过的人听，他得到的和你读教材一样吗？
+2. 审核（同开发集）
+#    看 gold_class 对不对 → 不对就改 → review_status 改 approved
+
+# 3. 确认全部 approved
+#    顺便看看 planned_class 和 gold_class 有没有不一致的
+#    不一致的说明生成意图没实现，把 generation_status 改成 intent_failed

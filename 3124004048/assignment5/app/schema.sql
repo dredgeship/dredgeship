@@ -184,6 +184,10 @@ CREATE TABLE IF NOT EXISTS recall_attempt (
   judge_status         TEXT NOT NULL DEFAULT 'ok'
                        CHECK (judge_status IN ('ok','retry_ok','degraded')),
   correction_used      INTEGER NOT NULL DEFAULT 0,  -- 用户"我说的其实是"是否已用掉
+  appealed             INTEGER NOT NULL DEFAULT 0,  -- 是否申诉"这条其实讲到了"
+  appeal_reason        TEXT,                        -- 申诉说明
+  appeal_verdict       TEXT,                        -- 复核结果：upheld / overturned / pending
+  self_confidence      TEXT,                        -- 复述前自评：confident / unsure / guessing
   model_raw            TEXT,
   created_at           TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -231,6 +235,7 @@ CREATE TABLE IF NOT EXISTS variant_question (
   question      TEXT NOT NULL,
   answer        TEXT NOT NULL,          -- 参考答案要点，判题时用
   vtype         TEXT,                   -- numeric / condition / reverse
+  target_ref    TEXT,                   -- 定向考察哪个要点（p1/p2），空=整体出题
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_variant_kp ON variant_question(kp_id);

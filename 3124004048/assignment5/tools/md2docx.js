@@ -5,7 +5,7 @@ const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
   AlignmentType, LevelFormat, BorderStyle, WidthType, ShadingType,
-  HeadingLevel, VerticalAlign,
+  HeadingLevel, VerticalAlign, ImageRun,
 } = require('docx');
 
 const CN = '微软雅黑';
@@ -72,8 +72,31 @@ function parseTable(lines) {
   });
 }
 
+// --- PNG 尺寸（IHDR：宽 16-20 字节，高 20-24 字节，大端） ---
+function pngSize(buf) {
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
+
+// --- 图片段落（按内容宽度等比缩放） ---
+function imageParagraph(imgPath, alt) {
+  const data = fs.readFileSync(imgPath);
+  const { w, h } = pngSize(data);
+  const maxW = 820;   // 约 6.5 英寸 @96dpi
+  const scale = w > maxW ? maxW / w : 1;
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: 120, after: 120 },
+    children: [new ImageRun({
+      type: 'png',
+      data,
+      transformation: { width: Math.round(w * scale), height: Math.round(h * scale) },
+      altText: { title: alt, description: alt, name: alt },
+    })],
+  });
+}
+
 // --- 主解析 ---
-function parse(md) {
+function parse(md, baseDir) {
   const lines = md.split(/\r?\n/);
   const children = [];
   let i = 0;
@@ -84,6 +107,14 @@ function parse(md) {
     const t = line.trim();
 
     if (!t) { i++; continue; }
+
+    // 图片
+    const img = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(t);
+    if (img) {
+      children.push(imageParagraph(path.join(baseDir, img[2]), img[1] || 'figure'));
+      i++;
+      continue;
+    }
 
     // 代码块
     if (t.startsWith('```')) {
@@ -190,6 +221,7 @@ async function main() {
   const [inp, outp] = process.argv.slice(2);
   if (!inp || !outp) { console.error('用法: node md2docx.js in.md out.docx'); process.exit(1); }
   const md = fs.readFileSync(inp, 'utf8');
+  const baseDir = path.dirname(path.resolve(inp));
 
   const doc = new Document({
     styles: {
@@ -217,7 +249,7 @@ async function main() {
       properties: {
         page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } },
       },
-      children: parse(md),
+      children: parse(md, baseDir),
     }],
   });
 

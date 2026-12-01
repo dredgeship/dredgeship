@@ -533,13 +533,29 @@ def chapter_tree(chapter_id: str):
         conn.close()
 
 
+class VariantReq(BaseModel):
+    target_ref: str | None = None
+
+
 class VariantAnswerReq(BaseModel):
     text: str
 
 
+class AppealReq(BaseModel):
+    target_ref: str
+    note: str | None = None
+
+
+class CorrectReq(BaseModel):
+    text: str
+
+
 @app.post("/api/knowledge_points/{kp_id}/variant")
-def make_variant(kp_id: str):
-    """出一改变式题。返回里**不含答案**，避免直接看到。"""
+def make_variant(kp_id: str, req: VariantReq | None = None):
+    """出一改变式题。返回里**不含答案**，避免直接看到。
+
+    可传 `{"target_ref": "p2"}` 定向考察某个遗漏的要点（复述失败后的补救）。
+    """
     from .llm import get_llm
 
     conn = db.connect()
@@ -547,7 +563,8 @@ def make_variant(kp_id: str):
         kp = db.query_one(conn, "SELECT * FROM knowledge_point WHERE id = ?", (kp_id,))
         if not kp:
             raise HTTPException(404, "知识点不存在")
-        return pipeline.generate_variant(conn, kp, get_llm())
+        target_ref = req.target_ref if req else None
+        return pipeline.generate_variant(conn, kp, get_llm(), target_ref=target_ref)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     finally:
@@ -600,12 +617,77 @@ def confirm_mastery(kp_id: str):
         conn.close()
 
 
+@app.post("/api/recall_attempts/{attempt_id}/appeal")
+def appeal_recall_attempt(attempt_id: str, req: AppealReq):
+    """学生申诉某条遗漏要点「其实讲到了」。只针对这一条复核。"""
+    from .llm import get_llm
+
+    conn = db.connect()
+    try:
+        return pipeline.appeal_recall(conn, attempt_id, req.target_ref, req.note, get_llm())
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    finally:
+        conn.close()
+
+
 @app.get("/api/chapters/{chapter_id}/progress")
 def chapter_progress(chapter_id: str):
     """学习进度：整章 + 分主题。只读统计，口径见 app/progress.py。"""
     conn = db.connect()
     try:
         return learning.chapter_progress(conn, chapter_id)
+    finally:
+        conn.close()
+
+
+@app.get("/api/chapters/{chapter_id}/review_queue")
+def chapter_review_queue(chapter_id: str):
+    """待复习队列：启发式排序（今日建议复习 / 建议回顾 / 已掌握）。"""
+    conn = db.connect()
+    try:
+        return learning.review_queue(conn, chapter_id)
+    finally:
+        conn.close()
+
+
+@app.get("/api/knowledge_points/{kp_id}/profile")
+def kp_profile_endpoint(kp_id: str):
+    """知识点双维档案：理解能力（复述/追问）+ 应用能力（变式题）。"""
+    conn = db.connect()
+    try:
+        p = learning.kp_profile(conn, kp_id)
+        if not p:
+            raise HTTPException(404, "知识点不存在")
+        return p
+    finally:
+        conn.close()
+
+
+@app.post("/api/asr")
+async def asr_transcribe(file: UploadFile = File(...)):
+    """语音转文字：接收 webm 音频，返回转写文本（本地 faster-whisper）。"""
+    from starlette.concurrency import run_in_threadpool
+
+    from . import asr
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "空音频")
+    try:
+        return await run_in_threadpool(asr.transcribe, data)
+    except Exception as exc:
+        raise HTTPException(500, f"语音识别失败: {exc}") from exc
+
+
+@app.post("/api/asr/correct")
+def asr_correct(req: CorrectReq):
+    """用大模型纠正语音转写的近音字（可选功能，默认不启用）。"""
+    from .llm import get_llm
+
+    conn = db.connect()
+    try:
+        return pipeline.correct_transcript(conn, req.text, get_llm())
     finally:
         conn.close()
 
@@ -896,6 +978,10 @@ PAGE = r"""<!doctype html>
   .editbox label{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px}
   .editbox input,.editbox textarea{width:100%;font:inherit;font-size:13px;padding:6px 8px;
     border:1px solid var(--line);border-radius:6px;box-sizing:border-box;resize:vertical}
+  /* checkbox 不吃 width:100%——否则它会把同一 flex 行里的文字输入框挤到 0 宽 */
+  .editbox input[type=checkbox]{width:auto;flex:none}
+  .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin 0.8s linear infinite;margin-right:6px;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .oi-brief{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.6}
   .oi-meta{font-size:12px;color:#8a90a8;margin-top:4px}
   .book-list{display:flex;flex-direction:column;gap:8px}
@@ -1406,6 +1492,7 @@ function openEdit(kpId){
 
   const pts = it.points_list || [];
   box.innerHTML = `<div class="editbox">
+    <div id="prof_${kpId}" class="muted" style="margin-bottom:10px"></div>
     <label>名称</label><input id="e_name_${kpId}" value="${esc(it.name)}">
     <label>简释</label><textarea id="e_brief_${kpId}" rows="3">${esc(it.brief)}</textarea>
     <label>学习目标（读完要能讲清什么）</label><input id="e_obj_${kpId}" value="${esc(it.objective || '')}">
@@ -1426,6 +1513,7 @@ function openEdit(kpId){
       <button onclick="$('edit_${kpId}').innerHTML=''">取消</button>
     </div>
   </div>`;
+  loadProfile(kpId);
 }
 
 async function saveEdit(kpId){
@@ -1634,14 +1722,45 @@ function render(p){
     stage.innerHTML = kpCard(p.kp, `
       <div class="fb" style="margin-top:16px">${esc(p.prompt || '用你自己的话讲一遍。')}</div>
       <div style="margin-top:14px"><textarea id="recall" placeholder="讲给一个没学过的人听……"></textarea></div>
+      <button id="recBtn" class="seg-btn" style="margin-top:8px;padding:12px 18px"
+        onmousedown="startRecording()" onmouseup="stopRecording()"
+        ontouchstart="event.preventDefault();startRecording()" ontouchend="stopRecording()">按住说话</button>
+      <label style="font-size:13px;margin-top:8px;display:block"><input type="checkbox" id="useCorrection"> 大模型纠错（转写后自动纠正近音字，会多花几秒）</label>
+      <div class="muted" style="margin-top:6px">识别结果可以改，再提交判定。</div>
+      <div class="muted" style="margin-top:10px">你觉得自己这次讲得怎么样？（可选）</div>
+      <div class="row" style="margin-top:6px;gap:14px">
+        <label style="font-size:13px"><input type="radio" name="conf" value="confident"> 比较确定</label>
+        <label style="font-size:13px"><input type="radio" name="conf" value="unsure"> 不太确定</label>
+        <label style="font-size:13px"><input type="radio" name="conf" value="guessing"> 基本靠猜</label>
+      </div>
       <div class="row"><button class="primary" onclick="submitRecall()">提交复述</button></div>`, p.progress);
   }
   else if(p.state === 'PROBE'){
     const lvl = p.hint_level || p.depth || 1;
     const lvlText = {1:'直接回忆', 2:'给点线索', 3:'拆小一步'}[lvl] || '';
+    // 自信度校准：学生自评 vs 实际判定
+    const conf = p.self_confidence;
+    const hasMissed = (p.missed_refs || []).length > 0;
+    let confNote = '';
+    if(conf === 'confident' && hasMissed) confNote = '你之前觉得比较确定，但实际漏了要点——可能存在理解盲区。';
+    else if(conf === 'confident' && !hasMissed) confNote = '自我判断准确：你觉得确定，也确实讲全了。';
+    else if(conf === 'unsure' && !hasMissed) confNote = '实际理解比你自己想的好。';
+    else if(conf === 'unsure' && hasMissed) confNote = '符合你的判断：确实还有遗漏。';
+    else if(conf === 'guessing') confNote = '这次基本靠猜——下次先想清楚再讲，别依赖运气。';
+    // 判定详情：讲到的 + 遗漏的，遗漏的每条可申诉「其实讲到了」
+    const detail = (p.missed_detail && p.missed_detail.length)
+      ? `<div class="fb" style="border-left:3px solid var(--warn);margin-top:10px">
+          <div class="muted" style="margin-bottom:6px">判定详情</div>
+          ${(p.covered_detail || []).map(d => `<div style="margin:3px 0"><span style="color:#12b76a">✓</span> ${esc(d.text)}${d.excerpt ? ` <span class="muted">（你的原话：「${esc(d.excerpt)}」）</span>` : ''}</div>`).join('')}
+          ${p.missed_detail.map(d => `<div style="margin:3px 0"><span style="color:#f76707">✗</span> ${esc(d.text)}
+            ${p.attempt_id ? `<button class="seg-btn" style="margin-left:8px" onclick="appeal('${p.attempt_id}','${d.ref}')">我其实讲到了</button>` : ''}
+          </div>`).join('')}
+        </div>` : '';
     stage.innerHTML = `<div class="card">
       <div class="badge">追问 · 第 ${lvl} 层${lvlText ? ' · ' + lvlText : ''}</div>
       ${p.feedback ? `<div class="fb">${esc(p.feedback)}</div>` : ''}
+      ${confNote ? `<div class="fb" style="border-left:3px solid #528bff">${confNote}</div>` : ''}
+      ${detail}
       ${p.target_text ? `<div class="muted" style="margin:12px 0 4px">这一层只补这一点：「${esc(p.target_text)}」</div>` : ''}
       <div class="q">${esc(p.question || '')}</div>
       <textarea id="answer" placeholder="试着用自己的话回答，答不上来也没关系"></textarea>
@@ -1653,15 +1772,19 @@ function render(p){
     </div>`;
   }
   else if(p.state === 'FALLBACK'){
+    // 「回看原文」走本地滚动+高亮，不发请求——这个页面本来就显示着原文，
+    // 发请求返回的是同样内容，用户会以为点了没反应
     const acts = (p.actions || [{event:'fallback_done', label:'继续'}]).map(a =>
-      `<button class="${a.event === 'fallback_done' ? 'primary' : ''}" onclick="send('${a.event}')">${esc(a.label)}</button>`
+      a.event === 'view_source'
+        ? `<button onclick="showSource()">${esc(a.label)}</button>`
+        : `<button class="${a.event === 'fallback_done' ? 'primary' : ''}" onclick="send('${a.event}')">${esc(a.label)}</button>`
     ).join('');
     stage.innerHTML = `<div class="card">
       <div class="badge">这一条先暂存 · 待复习</div>
       <div class="kp-name">${esc(p.kp ? p.kp.name : '')}</div>
       <div class="brief">${esc(p.explain || '')}</div>
-      <div class="src">${(p.cite||[]).map(s =>
-        `<div><b>教材 p${esc(s.page_label)}</b> · ${esc(s.excerpt).slice(0,260)}…</div>`).join('')}</div>
+      <div class="src" id="srcBlock">${(p.cite||[]).map(s =>
+        `<div><b>教材 p${esc(s.page_label)}</b> · ${esc(s.excerpt)}</div>`).join('')}</div>
       <div class="fb" style="margin-top:16px">${esc(p.note || '')}</div>
       <div class="row">${acts}</div>
     </div>`;
@@ -1684,7 +1807,10 @@ function render(p){
     const btnsFor = (name) => {
       const k = (p.kp_status || []).find(x => x.name === name);
       if(!k) return '';
-      const practice = ` <button class="seg-btn" onclick="practiceVariant('${k.kp_id}')">练一道</button>`;
+      // 待复习的点，练一道时定向考察它上次遗漏的第一个要点（定向补救）
+      const target = (k.missed_refs && k.missed_refs.length) ? k.missed_refs[0] : null;
+      const targetArg = target ? `'${target}'` : 'null';
+      const practice = ` <button class="seg-btn" onclick="practiceVariant('${k.kp_id}', {kind:'summary'}, ${targetArg})">练一道</button>`;
       const undo = k.level === 'clear'
         ? ` <button class="seg-btn" onclick="markReview('${k.kp_id}')">判错了</button>` : '';
       return undo + practice;
@@ -1715,11 +1841,13 @@ function render(p){
         <button class="seg-btn" style="margin-left:8px" onclick="send('review_round')">只复习这些</button>
       </div>` : ''}
       ${p.error ? `<div class="fb" style="border-left:3px solid var(--warn)">${esc(p.error)}</div>` : ''}
+      <div id="reviewQueueBox"></div>
       <div class="row">
         ${nextBtn}${confirmBtn}
         <button onclick="loadTrace()">看状态轨迹</button>
       </div>
     </div>`;
+    loadReviewQueue(p.chapter_id);
   }
   else if(p.state === 'PAUSED'){
     const clearn = (p.clear || []).length;
@@ -1767,10 +1895,105 @@ function replan(key, value){
   send('replan', payload);
 }
 
+let RECORDER = null, REC_CHUNKS = [], REC_STREAM = null;
+
+async function startRecording(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert('浏览器不支持录音，请用 Chrome / Edge'); return;
+  }
+  try{
+    // 关回声消除 + 噪声抑制：这两项 WebRTC 处理对语音识别有害，会削掉清辅音（s/sh/f/x）
+    REC_STREAM = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    });
+    RECORDER = new MediaRecorder(REC_STREAM);
+    REC_CHUNKS = [];
+    RECORDER.ondataavailable = e => { if(e.data && e.data.size) REC_CHUNKS.push(e.data); };
+    RECORDER.onstop = async () => {
+      if(REC_STREAM){ REC_STREAM.getTracks().forEach(t => t.stop()); }
+      await transcribeAudio(new Blob(REC_CHUNKS, {type: RECORDER.mimeType || 'audio/webm'}));
+    };
+    RECORDER.start();
+    const b = $('recBtn');
+    if(b){ b.textContent = '松开结束'; b.classList.add('on'); }
+  }catch(e){ alert('无法访问麦克风：' + e.message); }
+}
+
+function stopRecording(){
+  if(RECORDER && RECORDER.state !== 'inactive'){ RECORDER.stop(); }
+}
+
+// 把 webm/opus 转成 16kHz 单声道 PCM WAV（faster-whisper 最稳的输入格式）
+function encodeWav(samples, sampleRate){
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const w = (o, t) => { for(let i = 0; i < t.length; i++) view.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE');
+  w(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); w(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+  let o = 44;
+  for(let i = 0; i < samples.length; i++){
+    const v = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2;
+  }
+  return buffer;
+}
+
+async function blobToWav(blob){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if(!AudioCtx) throw new Error('浏览器不支持 Web Audio，无法转换录音格式');
+  const ctx = new AudioCtx();
+  const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const rate = 16000;
+  const length = Math.max(1, Math.ceil(decoded.duration * rate));
+  const offline = new OfflineAudioContext(1, length, rate);
+  const src = offline.createBufferSource();
+  src.buffer = decoded; src.connect(offline.destination); src.start(0);
+  const rendered = await offline.startRendering();
+  return new Blob([encodeWav(rendered.getChannelData(0), rate)], {type: 'audio/wav'});
+}
+
+async function transcribeAudio(blob){
+  const b = $('recBtn');
+  try{
+    if(b) b.innerHTML = '<span class="spin"></span>识别中…';
+    const wav = await blobToWav(blob);
+    const fd = new FormData();
+    fd.append('file', wav, 'rec.wav');
+    const r = await fetch('/api/asr', {method: 'POST', body: fd});
+    const data = await r.json();
+    if(data && data.text){
+      let t = data.text;
+      const cb = $('useCorrection');
+      if(cb && cb.checked){
+        if(b) b.innerHTML = '<span class="spin"></span>纠错中…';
+        t = await correctText(t);
+      }
+      const ta = $('recall');
+      ta.value = (ta.value ? ta.value + '\n' : '') + t;
+    } else if(data && data.detail){
+      alert('识别失败：' + data.detail);
+    }
+  }catch(e){ alert('识别失败：' + e.message); }
+  finally{ if(b){ b.textContent = '按住说话'; b.classList.remove('on'); } }
+}
+
+async function correctText(text){
+  try{
+    const r = await api('/api/asr/correct', {text}, 'POST');
+    return (r && r.text) ? r.text : text;
+  }catch(e){ return text; }
+}
+
 function submitRecall(){
   const t = ($('recall').value || '').trim();
   if(t.length < 2){ $('err').textContent = '先用一两句话说一下你的理解'; return; }
-  send('submit_recall', {user_text: t});
+  const conf = document.querySelector('input[name="conf"]:checked');
+  const payload = {user_text: t};
+  if(conf) payload.self_confidence = conf.value;
+  send('submit_recall', payload);
 }
 function submitAnswer(){
   const t = ($('answer').value || '').trim();
@@ -1803,11 +2026,13 @@ loadShelf();
 // ---------------------------------------------------------------- 变式出题
 let VARIANT = null;
 
-async function practiceVariant(kpId, from){
+async function practiceVariant(kpId, from, targetRef){
   try{
     // 记住从哪里进来的，"返回上一级"按它决定去哪
     PRACTICE_FROM = from || (SID ? {kind: 'summary'} : {kind: 'shelf'});
-    VARIANT = await api('/api/knowledge_points/' + kpId + '/variant', null, 'POST');
+    // targetRef 传 p1/p2 时只针对该遗漏要点出题（复述失败后的定向补救）
+    const body = targetRef ? {target_ref: targetRef} : {};
+    VARIANT = await api('/api/knowledge_points/' + kpId + '/variant', body, 'POST');
     // 从章节总览进来时，先把列表收起来，否则题目写在下面看不见
     if($('outlineView')) $('outlineView').style.display = 'none';
     if($('chapterView')) $('chapterView').style.display = 'none';
@@ -1822,6 +2047,61 @@ function practiceBack(){
   if(f.kind === 'summary' && SID){ backToSession(); return; }
   if(f.kind === 'outline' && OUTLINE){ openOutline(OUTLINE.chapter.id); return; }
   location.reload();
+}
+
+async function appeal(attemptId, ref){
+  const note = (prompt('你觉得自己其实讲到了这一条。请补充：你刚才哪句话讲到了？（可留空，凭原复述复核）') || '').trim();
+  if(!note && !confirm('没有补充说明，系统将凭你原来的复述重新复核，可能还是维持原判。确定吗？')) return;
+  try{
+    const r = await api('/api/recall_attempts/' + attemptId + '/appeal', {target_ref: ref, note: note}, 'POST');
+    if(r.covered){
+      alert('判定已更正：这一条算你讲到了。' + (r.reason ? '\n\n' + r.reason : ''));
+    } else if(r.verdict === 'pending'){
+      alert('这次复核没成功，先维持原判。');
+    } else {
+      alert('复核后维持原判：这一条确实还没讲到。' + (r.reason ? '\n\n' + r.reason : ''));
+    }
+    backToSession();
+  }catch(e){ alert(e.message); }
+}
+
+async function loadReviewQueue(chapterId){
+  if(!chapterId) return;
+  try{
+    const q = await api('/api/chapters/' + chapterId + '/review_queue');
+    const box = $('reviewQueueBox');
+    if(!box) return;
+    if(!q.today.length && !q.revisit.length){ return; }
+    const li = (x) => `<li>${esc(x.name)} <span class="muted">· ${esc(x.reason)}</span>
+      <button class="seg-btn" onclick="practiceVariant('${x.kp_id}', {kind:'summary'})">练一道</button></li>`;
+    box.innerHTML = `<div class="fb" style="border-left:3px solid var(--warn);margin-top:12px">
+      <b>复习队列</b>
+      ${q.today.length ? `<div class="muted" style="margin:6px 0">今日建议复习（${q.today.length}）</div><ul>${q.today.map(li).join('')}</ul>` : ''}
+      ${q.revisit.length ? `<div class="muted" style="margin:6px 0">建议回顾（${q.revisit.length}）</div><ul>${q.revisit.map(li).join('')}</ul>` : ''}
+    </div>`;
+  }catch(e){}
+}
+
+async function loadProfile(kpId){
+  try{
+    const p = await api('/api/knowledge_points/' + kpId + '/profile');
+    const box = $('prof_' + kpId);
+    if(!box) return;
+    const U = {verified:'已复述验证', needs_review:'待复习', partial:'部分验证', not_verified:'未验证'}[p.understanding.status] || '未验证';
+    const A = {verified:'已练习验证', partial:'部分练习', not_verified:'未练习'}[p.application.status] || '未练习';
+    box.innerHTML = `<div class="fb" style="border-left:3px solid var(--brand);margin:0 0 4px">
+      <div>理解：<b>${U}</b>（复述 ${p.understanding.recall_count} 次 · 追问 ${p.understanding.probe_count} 次）</div>
+      <div>应用：<b>${A}</b>（练习 ${p.application.attempt_count} 次 · 答对 ${p.application.correct_count}）</div>
+    </div>`;
+  }catch(e){}
+}
+
+function showSource(){
+  const src = document.getElementById('srcBlock');
+  if(!src) return;
+  src.scrollIntoView({behavior:'smooth', block:'start'});
+  src.style.background = '#fff8f0';
+  setTimeout(() => { src.style.background = ''; }, 2000);
 }
 
 async function confirmMastery(kpId){

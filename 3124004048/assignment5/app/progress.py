@@ -20,6 +20,7 @@ from typing import Any
 from . import db
 
 GAP_CAP_MINUTES = 5          # 相邻两次操作间隔超过这个数，算离开
+REVIEW_DAYS = 7              # clear 超过这么多天没验证，进入「建议回顾」
 
 STATUSES = ("clear", "needs_review", "learning", "unread")
 LABELS = {"clear": "已讲清", "needs_review": "待复习", "learning": "学习中", "unread": "未开始"}
@@ -219,3 +220,133 @@ def _review_cleared(conn, chapter_id: str, kps: list[dict[str, Any]]) -> bool:
     if not had_review or not int(had_review["n"] or 0):
         return False
     return all(k["status"] != "needs_review" for k in kps)
+
+
+def review_queue(conn, chapter_id: str) -> dict[str, Any]:
+    """待复习队列：启发式排序，不是遗忘预测模型。
+
+    三档：
+      today   今日建议复习：needs_review，还没再次验证
+      revisit 建议回顾：clear 但超过 REVIEW_DAYS 天没再验证
+      ok      最近验证过，不用管
+
+    每条都能说出「为什么排在这」——排序规则可解释。
+    """
+    kps = _chapter_kps(conn, chapter_id)
+    today, revisit, ok = [], [], []
+    for k in kps:
+        if k["status"] == "unread":
+            continue
+        last = _last_verified(conn, k["id"])
+        missed_n = _missed_count(conn, k["id"])
+        days = _days_since(last)
+        if k["status"] == "needs_review":
+            reason = "复述有遗漏，还没再次验证"
+            if missed_n > 1:
+                reason += f"（累计 {missed_n} 次）"
+            today.append({"kp_id": k["id"], "name": k["name"], "reason": reason, "missed": missed_n})
+        elif days is not None and days > REVIEW_DAYS:
+            revisit.append({"kp_id": k["id"], "name": k["name"], "reason": f"已 {days} 天没再验证"})
+        else:
+            ok.append({"kp_id": k["id"], "name": k["name"]})
+    today.sort(key=lambda x: (-x["missed"], x["name"]))
+    return {"today": today, "revisit": revisit, "ok": ok}
+
+
+def _last_verified(conn, kp_id: str) -> str | None:
+    """最近一次验证时间（复述判定或变式题作答）。"""
+    r = db.query_one(
+        conn, "SELECT created_at FROM recall_attempt WHERE kp_id = ? ORDER BY created_at DESC LIMIT 1", (kp_id,)
+    )
+    if r:
+        return r["created_at"]
+    v = db.query_one(
+        conn,
+        "SELECT a.created_at FROM variant_attempt a JOIN variant_question q ON q.id = a.question_id "
+        "WHERE q.kp_id = ? ORDER BY a.created_at DESC LIMIT 1",
+        (kp_id,),
+    )
+    return v["created_at"] if v else None
+
+
+def _missed_count(conn, kp_id: str) -> int:
+    n = db.query_one(
+        conn,
+        "SELECT COUNT(*) AS n FROM recall_attempt WHERE kp_id = ? "
+        "AND missed_refs_json IS NOT NULL AND missed_refs_json != '[]'",
+        (kp_id,),
+    )
+    return int(n["n"] if n else 0)
+
+
+def _days_since(ts: str | None) -> int | None:
+    t = _parse(ts)
+    if not t:
+        return None
+    return (datetime.now() - t).days
+
+
+def kp_profile(conn, kp_id: str) -> dict[str, Any] | None:
+    """单个知识点的双维档案：理解能力（复述/追问）+ 应用能力（变式题）。
+
+    两个维度分开积累证据——「能讲但不会用」和「不会讲但会做题」是不同的状态。
+    """
+    kp = db.query_one(
+        conn, "SELECT id, name, explain_level, clear_source FROM knowledge_point WHERE id = ?", (kp_id,)
+    )
+    if not kp:
+        return None
+
+    recall = db.query_one(
+        conn,
+        "SELECT COUNT(*) AS n, "
+        "SUM(CASE WHEN missed_refs_json IS NOT NULL AND missed_refs_json != '[]' THEN 1 ELSE 0 END) AS missed, "
+        "MAX(created_at) AS last FROM recall_attempt WHERE kp_id = ?",
+        (kp_id,),
+    )
+    probe_n = db.query_one(conn, "SELECT COUNT(*) AS n FROM probe WHERE kp_id = ?", (kp_id,))
+    variant = db.query_one(
+        conn,
+        "SELECT COUNT(a.id) AS n, SUM(CASE WHEN a.verdict='correct' THEN 1 ELSE 0 END) AS correct, "
+        "MAX(a.created_at) AS last FROM variant_attempt a "
+        "JOIN variant_question q ON q.id = a.question_id WHERE q.kp_id = ?",
+        (kp_id,),
+    )
+
+    def _understand_status() -> str:
+        if kp["explain_level"] == "clear" and kp["clear_source"] == "recall":
+            return "verified"
+        if kp["explain_level"] == "needs_review":
+            return "needs_review"
+        if int(recall["n"] or 0) > 0:
+            return "partial"
+        return "not_verified"
+
+    def _apply_status() -> str:
+        total = int(variant["n"] or 0)
+        correct = int(variant["correct"] or 0)
+        if total == 0:
+            return "not_verified"
+        if correct == total:
+            return "verified"
+        return "partial"
+
+    return {
+        "kp_id": kp_id,
+        "name": kp["name"],
+        "explain_level": kp["explain_level"],
+        "clear_source": kp["clear_source"],
+        "understanding": {
+            "status": _understand_status(),
+            "recall_count": int(recall["n"] or 0),
+            "missed_count": int(recall["missed"] or 0),
+            "probe_count": int(probe_n["n"] or 0),
+            "last_recall": recall["last"],
+        },
+        "application": {
+            "status": _apply_status(),
+            "attempt_count": int(variant["n"] or 0),
+            "correct_count": int(variant["correct"] or 0),
+            "last_attempt": variant["last"],
+        },
+    }

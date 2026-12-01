@@ -88,6 +88,14 @@ class MockLLM(BaseLLM):
                 "verdict": "correct",
                 "feedback": "高度估算和比较次数的推导都对上了，说明你抓住了「层数决定比较次数」这个关键。",
             }
+        elif stage == "appeal":
+            data = {
+                "covered": True,
+                "reason": "复核后确认：这段复述确实表达了这个要点。",
+            }
+        elif stage == "asr_correct":
+            # mock 不做纠错，原样返回（离线演示不依赖真实模型）
+            data = {"text": user}
         elif stage == "coverage_check":
             data = {
                 "missing": [],

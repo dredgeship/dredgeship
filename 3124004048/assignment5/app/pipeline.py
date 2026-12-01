@@ -1134,20 +1134,47 @@ feedback 要具体：对在哪、错在哪、补什么。
 只输出 JSON：
 {"verdict": "correct|partial|wrong", "feedback": "..."}"""
 
+APPEAL_SYSTEM = """你是判定复核员。学生复述后，系统判他"遗漏了一个考察要点"，但他申诉说其实讲到了。
 
-def generate_variant(conn, kp: dict, llm: BaseLLM) -> dict[str, Any]:
-    """针对一个知识点出一道变式题。不把答案返回给前端。"""
+请**只针对这一个要点**，重新判断这段复述到底有没有覆盖它。
+
+判断标准：
+- 措辞不同但含义一致 → 算覆盖（covered=true）
+- 只出现术语、没说清关系/条件/因果 → 不算覆盖
+- 拿不准 → 宁可维持原判（covered=false），不要轻易翻案
+
+只输出 JSON：
+{"covered": true|false, "reason": "一句话说明"}"""
+
+
+def generate_variant(conn, kp: dict, llm: BaseLLM, target_ref: str | None = None) -> dict[str, Any]:
+    """针对一个知识点（或某个具体考察要点）出一道变式题。不把答案返回给前端。
+
+    target_ref 传 p1/p2 时，只围绕该要点出题——用于复述遗漏后的定向补救。
+    """
     points = db.query(
-        conn, "SELECT content FROM key_point WHERE kp_id = ? ORDER BY order_no", (kp["id"],)
+        conn, "SELECT ref, content FROM key_point WHERE kp_id = ? ORDER BY order_no", (kp["id"],)
     )
     facts = db.loads(kp.get("facts_json") or "[]", [])
-    user = (
-        f"【知识点】{kp['name']}\n"
-        f"【学生要能讲清】{kp.get('learning_objective') or kp.get('brief') or ''}\n"
-        f"【他学过的事实】\n" + "\n".join(f"- {f}" for f in facts[:10]) + "\n\n"
-        f"【已经考过的要点】\n" + "\n".join(f"- {p['content']}" for p in points) + "\n\n"
-        "请出这一道变式题。"
-    )
+    target = None
+    if target_ref:
+        target = next((p for p in points if p["ref"] == target_ref), None)
+
+    if target:
+        user = (
+            f"【知识点】{kp['name']}\n"
+            f"【这次只考察这一个要点】{target['content']}\n"
+            f"【他学过的事实】\n" + "\n".join(f"- {f}" for f in facts[:8]) + "\n\n"
+            "请**只围绕上面这个要点**出一道变式题，不要牵扯其他要点。"
+        )
+    else:
+        user = (
+            f"【知识点】{kp['name']}\n"
+            f"【学生要能讲清】{kp.get('learning_objective') or kp.get('brief') or ''}\n"
+            f"【他学过的事实】\n" + "\n".join(f"- {f}" for f in facts[:10]) + "\n\n"
+            f"【已经考过的要点】\n" + "\n".join(f"- {p['content']}" for p in points) + "\n\n"
+            "请出这一道变式题。"
+        )
     data, _, _, error = _call_with_retry(conn, llm, "variant_generate", VARIANT_SYSTEM, user, None)
     if not data:
         raise ValueError(error or "变式题生成失败")
@@ -1166,6 +1193,7 @@ def generate_variant(conn, kp: dict, llm: BaseLLM) -> dict[str, Any]:
         question=question[:500],
         answer=answer[:800],
         vtype=str(data.get("vtype") or "")[:20],
+        target_ref=(target["ref"] if target else None),
     )
     conn.commit()
     return {"id": vid, "question": question[:500], "vtype": data.get("vtype"), "kp_name": kp["name"]}
@@ -1215,3 +1243,72 @@ def judge_variant(conn, question_id: str, user_answer: str, llm: BaseLLM) -> dic
         "level": (cur["explain_level"] if cur else None),
         "clear_source": (cur["clear_source"] if cur else None),
     }
+
+
+def appeal_recall(conn, attempt_id: str, target_ref: str, note: str | None, llm: BaseLLM) -> dict[str, Any]:
+    """学生申诉某条遗漏要点「其实讲到了」。只针对这一条复核，不重判全部。
+
+    复核通过（covered=true）→ 把该 ref 从 missed 移到 covered，appeal_verdict='overturned'。
+    复核失败 / 维持原判 → appeal_verdict='pending' / 'upheld'。
+    """
+    att = db.query_one(conn, "SELECT * FROM recall_attempt WHERE id = ?", (attempt_id,))
+    if not att:
+        raise ValueError("判定记录不存在")
+
+    point = db.query_one(
+        conn, "SELECT content FROM key_point WHERE kp_id = ? AND ref = ?", (att["kp_id"], target_ref)
+    )
+    if not point:
+        raise ValueError("这个要点不存在")
+
+    missed = db.loads(att["missed_refs_json"], [])
+    covered = db.loads(att["covered_refs_json"], [])
+    if target_ref not in missed:
+        raise ValueError("这个要点不在遗漏列表里，不需要申诉")
+
+    user = (
+        f"【考察要点】{point['content']}\n"
+        f"【学生复述】{att['user_text']}\n"
+        f"【学生申诉说明】{note or '我其实讲到了'}\n\n"
+        "请复核：这段复述到底有没有覆盖这个要点？"
+    )
+    data, _, _, error = _call_with_retry(conn, llm, "appeal", APPEAL_SYSTEM, user, None)
+    if not data:
+        db.update(conn, "recall_attempt", attempt_id, appealed=1, appeal_reason=note, appeal_verdict="pending")
+        conn.commit()
+        return {"verdict": "pending", "covered": False, "reason": "这次复核没成功，先维持原判"}
+
+    covered_flag = bool(data.get("covered"))
+    reason = str(data.get("reason") or "").strip()
+    verdict = "overturned" if covered_flag else "upheld"
+
+    updates: dict[str, Any] = {"appealed": 1, "appeal_reason": note, "appeal_verdict": verdict}
+    if covered_flag:
+        updates["missed_refs_json"] = db.dumps([r for r in missed if r != target_ref])
+        updates["covered_refs_json"] = db.dumps(covered + [target_ref])
+    db.update(conn, "recall_attempt", attempt_id, **updates)
+    conn.commit()
+    return {"verdict": verdict, "covered": covered_flag, "reason": reason[:300]}
+
+
+CORRECT_SYSTEM = """你是语音转写纠错助手。下面这段文字是学生复述某个知识点时的语音转写结果。
+
+语音识别可能把术语或近音字认错（例如「步长」认成「不长」，「卷积」认成「卷鸡」）。
+请根据上下文，把明显的错字纠正成正确的专业术语和通顺表达。
+
+规则：
+1. 只纠正明显的同音字 / 近音字错误，不润色、不改写、不增删内容
+2. 拿不准的地方保持原样，不要瞎猜
+3. 保留原有的段落和标点结构
+
+只输出 JSON：{"text": "纠正后的完整文本"}"""
+
+
+def correct_transcript(conn, text: str, llm: BaseLLM) -> dict[str, Any]:
+    """用大模型纠正语音转写的近音字错误。失败时返回原文，不阻塞主流程。"""
+    if not text or not text.strip():
+        return {"text": text}
+    data, _, _, error = _call_with_retry(conn, llm, "asr_correct", CORRECT_SYSTEM, text.strip(), None)
+    if not data or not str(data.get("text") or "").strip():
+        return {"text": text}
+    return {"text": str(data["text"]).strip()}

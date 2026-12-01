@@ -179,12 +179,31 @@ def _summary_payload(conn, session: dict[str, Any]) -> dict[str, Any]:
     info = learning.round_summary(conn, session)
     reached = [m["label"] for m in learning.milestones(conn, session["chapter_id"]) if m["done"]]
 
+    def _last_missed(kp_id: str) -> list[str]:
+        # 最近一次判定漏了哪些要点——「待复习」点据此定向出变式题
+        row = db.query_one(
+            conn,
+            "SELECT missed_refs_json FROM recall_attempt "
+            "WHERE kp_id = ? AND missed_refs_json IS NOT NULL AND missed_refs_json != '[]' "
+            "ORDER BY created_at DESC LIMIT 1",
+            (kp_id,),
+        )
+        return db.loads(row["missed_refs_json"], []) if row else []
+
+    kp_status = []
+    for k in kps:
+        item = {"kp_id": k["id"], "name": k["name"], "level": k["explain_level"]}
+        if k["explain_level"] == "needs_review":
+            item["missed_refs"] = _last_missed(k["id"])
+        kp_status.append(item)
+
     return {
         "state": "SUMMARY",
+        "chapter_id": session["chapter_id"],
         "learned": data.get("learned", []),
         "unclear": data.get("unclear", []),
         "next_kp_id": data.get("next_kp_id"),
-        "kp_status": [{"kp_id": k["id"], "name": k["name"], "level": k["explain_level"]} for k in kps],
+        "kp_status": kp_status,
         "this_round": int(session["kp_done"]),
         "remaining": remaining,
         "review_available": review_total,
@@ -314,12 +333,38 @@ def current_payload(conn, session_id: str) -> dict[str, Any]:
             "SELECT * FROM probe WHERE kp_id = ? ORDER BY created_at DESC LIMIT 1",
             (session.get("cursor_kp_id"),),
         )
+        # 从最近的 recall_attempt 恢复判定详情（申诉会更新它，回来时能看到最新结果）
+        kp_id = session.get("cursor_kp_id")
+        att = db.query_one(
+            conn,
+            "SELECT id, covered_refs_json, missed_refs_json FROM recall_attempt "
+            "WHERE session_id = ? AND kp_id = ? ORDER BY created_at DESC LIMIT 1",
+            (session_id, kp_id),
+        )
+        covered = db.loads(att["covered_refs_json"], []) if att else []
+        missed = db.loads(att["missed_refs_json"], []) if att else []
+        ref_detail: dict[str, str] = {}
+        all_refs = covered + missed
+        if all_refs and kp_id:
+            rows = db.query(
+                conn,
+                "SELECT ref, content FROM key_point WHERE kp_id = ? AND ref IN ("
+                + ",".join("?" for _ in all_refs)
+                + ")",
+                (kp_id, *all_refs),
+            )
+            ref_detail = {r["ref"]: r["content"] for r in rows}
         return {
             "state": "PROBE",
             "question": row["question"] if row else None,
             "target_ref": (db.loads(row["targeted_refs_json"], []) or [None])[0] if row else None,
-            "kp": kp_view(conn, session["cursor_kp_id"]) if session.get("cursor_kp_id") else None,
+            "kp": kp_view(conn, kp_id) if kp_id else None,
             "can_correct": True,
+            "attempt_id": att["id"] if att else None,
+            "covered_refs": covered,
+            "missed_refs": missed,
+            "covered_detail": [{"ref": r, "text": ref_detail.get(r, "")} for r in covered],
+            "missed_detail": [{"ref": r, "text": ref_detail.get(r, "")} for r in missed],
         }
     if state == "FALLBACK" and session.get("cursor_kp_id"):
         return _fallback_view(conn, _kp(conn, session["cursor_kp_id"]))
@@ -686,6 +731,7 @@ def handle_event(conn, session_id: str, event: str, payload: dict[str, Any] | No
 
     if event == "submit_recall":
         user_text = (payload.get("user_text") or "").strip()
+        self_conf = payload.get("self_confidence")
         # 太短的复述直接拦在这里：不调模型，也不会被模型"善意"放过
         if len(normalize_text(user_text)) < MIN_RECALL_CHARS:
             return {
@@ -697,6 +743,9 @@ def handle_event(conn, session_id: str, event: str, payload: dict[str, Any] | No
         result = pipeline.evaluate_recall(
             conn, session_id=session_id, kp=_kp(conn, session["cursor_kp_id"]), user_text=user_text, llm=llm
         )
+        if self_conf in ("confident", "unsure", "guessing"):
+            db.update(conn, "recall_attempt", result["attempt_id"], self_confidence=self_conf)
+            result["self_confidence"] = self_conf
         conn.commit()
         return _route_after_evaluate(conn, session, result, llm, user_text)
 
@@ -775,17 +824,26 @@ def _route_after_evaluate(conn, session, result, llm, user_text) -> dict[str, An
 
         # 把 p3 这种内部编号翻成人话——用户不知道 p3 是什么，也就不知道要补哪里
         missed_label = "有一处表述"
-        if missed:
+        ref_detail: dict[str, str] = {}
+        all_refs = missed + list(result.get("covered_refs") or [])
+        if all_refs:
             rows = db.query(
                 conn,
-                "SELECT content FROM key_point WHERE kp_id = ? AND ref IN ("
-                + ",".join("?" for _ in missed)
+                "SELECT ref, content FROM key_point WHERE kp_id = ? AND ref IN ("
+                + ",".join("?" for _ in all_refs)
                 + ")",
-                (kp["id"], *missed),
+                (kp["id"], *all_refs),
             )
-            labels = [f"「{r['content'][:26]}」" for r in rows]
-            if labels:
-                missed_label = "、".join(labels[:2])
+            ref_detail = {r["ref"]: r["content"] for r in rows}
+            missed_labels = [f"「{ref_detail[r][:26]}」" for r in missed if r in ref_detail]
+            if missed_labels:
+                missed_label = "、".join(missed_labels[:2])
+
+        # 学生原话证据（ref → 模型摘的 excerpt），用于「教材原文 vs 你的表达」对照
+        evidence_map: dict[str, str] = {}
+        for ev in result.get("evidence") or []:
+            if isinstance(ev, dict) and ev.get("ref"):
+                evidence_map[ev["ref"]] = ev.get("excerpt") or ""
 
         if relevance == "off_topic":
             feedback = "你这段回答和当前知识点关系不大。先回到上面那句原文，我们再看一次。"
@@ -808,6 +866,10 @@ def _route_after_evaluate(conn, session, result, llm, user_text) -> dict[str, An
             "feedback": feedback,
             "covered_refs": result.get("covered_refs", []),
             "missed_refs": missed,
+            "attempt_id": result["attempt_id"],
+            "self_confidence": result.get("self_confidence"),
+            "covered_detail": [{"ref": r, "text": ref_detail.get(r, ""), "excerpt": evidence_map.get(r, "")} for r in (result.get("covered_refs") or [])],
+            "missed_detail": [{"ref": r, "text": ref_detail.get(r, "")} for r in missed],
             "question": probe["question"],
             "target_ref": probe.get("target_ref"),
             "target_text": probe.get("target_text"),
